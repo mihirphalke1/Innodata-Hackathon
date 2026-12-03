@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f5f3eb">
+  <title>TaskFoundry · Coding Task Factory</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to workspace</a>
+  <header class="site-header">
+    <div class="shell masthead">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>TaskFoundry</span>
+      </div>
+      <span class="edition">Innodata <span aria-hidden="true">/</span> Coding Task Factory</span>
+    </div>
+  </header>
+
+  <main class="shell main" id="main" tabindex="-1">
+    <section class="intro" aria-labelledby="page-heading">
+      <div>
+        <h1 id="page-heading">Build a task batch</h1>
+        <p>Generate five Click feature tasks and inspect the tests that qualify them for Harbor.</p>
+      </div>
+      <dl class="checkout">
+        <div class="checkout-top">
+          <dt>Baseline checkout</dt>
+          <dd id="repo-label">Loading checkout…</dd>
+        </div>
+        <div>
+          <dt class="sr-only">Full commit hash</dt>
+          <dd id="commit-label"></dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="run-console" aria-label="Batch controls">
+      <form id="run-form">
+        <label for="seed">Batch seed
+          <input id="seed" name="seed" type="number" step="1" required disabled>
+        </label>
+        <label for="mode">Validation
+          <select id="mode" name="mode" aria-describedby="mode-note" disabled>
+            <option value="local">Local pytest</option>
+            <option value="harbor">Local pytest + Harbor</option>
+          </select>
+        </label>
+        <button class="button primary" id="build" type="submit" disabled>
+          <span id="build-text">Build and validate</span>
+          <span class="run-glyph" aria-hidden="true">→</span>
+        </button>
+        <p id="mode-note" class="mode-note">Checking the local workspace…</p>
+      </form>
+      <div class="run-footer">
+        <div class="run-state">
+          <span id="run-indicator" class="indicator" data-state="idle" aria-hidden="true"></span>
+          <div role="status" aria-live="polite" aria-atomic="true">
+            <p id="run-status" class="run-status">Checking setup</p>
+            <p id="run-message" class="run-message"></p>
+          </div>
+        </div>
+        <div class="footer-actions">
+          <button class="button secondary" id="retry" type="button" hidden>Retry connection</button>
+          <a class="button secondary" id="batch-download" hidden>Download batch <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </section>
+
+    <div class="workbench">
+      <section class="task-rail" aria-labelledby="task-heading">
+        <div class="rail-header">
+          <h2 id="task-heading">Tasks</h2>
+          <span class="rail-count" id="task-count">Planned families</span>
+        </div>
+        <ul class="task-list" id="task-list"></ul>
+      </section>
+
+      <section class="inspector" id="inspector" aria-labelledby="inspector-heading">
+        <div class="inspector-header">
+          <h2 id="inspector-heading" tabindex="-1">Batch evidence</h2>
+          <p id="task-summary">Build a batch to inspect its requirements, test evidence, and package files.</p>
+          <p id="task-variation" class="task-variation" hidden></p>
+        </div>
+        <div class="empty-evidence" id="empty-evidence">
+          <h3>Expected validation</h3>
+          <dl>
+            <div><dt>Unchanged baseline</dt><dd>Feature tests fail and regressions pass</dd></div>
+            <div><dt>Reference implementation</dt><dd>Feature and regression tests pass</dd></div>
+            <div><dt>Deliberate behavior mutation</dt><dd>A linked feature test catches the error</dd></div>
+          </dl>
+        </div>
+        <div class="tabs-wrap" id="tabs-wrap" hidden>
+          <div class="tabs" role="tablist" aria-label="Task evidence">
+            <button type="button" role="tab" id="tab-requirements" aria-selected="true" aria-controls="requirements" tabindex="0">Requirements</button>
+            <button type="button" role="tab" id="tab-validation" aria-selected="false" aria-controls="validation" tabindex="-1">Validation</button>
+            <button type="button" role="tab" id="tab-package" aria-selected="false" aria-controls="package" tabindex="-1">Package</button>
+          </div>
+          <section id="requirements" class="panel instruction" role="tabpanel" aria-labelledby="tab-requirements" tabindex="0"></section>
+          <section id="validation" class="panel" role="tabpanel" aria-labelledby="tab-validation" tabindex="0" hidden>
+            <div id="checks"></div>
+            <div id="mutants"></div>
+            <details class="logs" id="log-details">
+              <summary>Verifier log</summary>
+              <div class="log-body">
+                <p id="log-status" role="status"></p>
+                <button class="button secondary" id="log-retry" type="button" hidden>Refresh log</button>
+                <pre id="log-text" tabindex="0" aria-label="Verifier log output" hidden></pre>
+              </div>
+            </details>
+          </section>
+          <section id="package" class="panel" role="tabpanel" aria-labelledby="tab-package" tabindex="0" hidden></section>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

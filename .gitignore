@@ -1,0 +1,15 @@
+.agent-run/
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+dist/
+build/
+!docs/build/
+!docs/build/**
+__pycache__/
+.venv/
+playwright-report/
+test-results/
+.DS_Store

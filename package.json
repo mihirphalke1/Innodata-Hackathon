@@ -1,0 +1,9 @@
+{
+  "name": "taskfoundry",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "python3 -m taskfoundry serve",
+    "test": "python3 -m pytest -q"
+  }
+}

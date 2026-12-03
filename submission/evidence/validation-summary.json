@@ -1,0 +1,246 @@
+{
+  "baseline_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "seed": 42,
+  "harbor_version": "0.25.0",
+  "archive_sha256": "e95fc02272b0577cb2b77b3c3e0ef9b3e9a39813c3bc071cf996bca25a8b2f52",
+  "browser": {
+    "chromium": "145.0.7632.6",
+    "run_id": "eab4b208680f",
+    "checks": [
+      "invalid seed rejected",
+      "cross-origin request rejected",
+      "real build POST accepted",
+      "overlapping run rejected",
+      "run resumed after refresh",
+      "five task rows, requirements inspectable",
+      "keyboard moves across evidence tabs",
+      "verifier log rendered",
+      "real single and batch download archives opened successfully",
+      "mobile viewport has no horizontal page overflow",
+      "no uncaught browser errors"
+    ],
+    "mode": "harbor",
+    "seed": 42
+  },
+  "feature_cases": 18,
+  "mutants_caught": 10,
+  "mutants_caught_by_only_first_declared_case": 4,
+  "alternate_seed_local": {
+    "seed": 5,
+    "policies_changed": 5,
+    "validated_tasks": 5,
+    "mutants_caught": 10
+  },
+  "tasks": [
+    {
+      "id": "grouped-option-help",
+      "title": "Group options in CLI help",
+      "variation": "Custom sections use alphabetical heading order",
+      "feature_cases": 3,
+      "local_mutants_caught": 2,
+      "detected_by_only_first_feature_case": 2,
+      "harbor_nop": {
+        "reward": 0.0,
+        "trial": "grouped-option-help__S9HZtg7",
+        "harbor_task_checksum": "c31f934c535d43a1ff71b4a3f8818c4d67a1782c61b73027a4949d99c01cb6ce",
+        "feature": {
+          "failed": 3,
+          "passed": 0,
+          "skipped": 0,
+          "total": 3
+        },
+        "upstream": {
+          "failed": 0,
+          "passed": 2434,
+          "skipped": 25,
+          "total": 2459
+        }
+      },
+      "harbor_oracle": {
+        "reward": 1.0,
+        "trial": "grouped-option-help__ddjaB79",
+        "harbor_task_checksum": "c31f934c535d43a1ff71b4a3f8818c4d67a1782c61b73027a4949d99c01cb6ce",
+        "feature": {
+          "failed": 0,
+          "passed": 3,
+          "skipped": 0,
+          "total": 3
+        },
+        "upstream": {
+          "failed": 0,
+          "passed": 2434,
+          "skipped": 25,
+          "total": 2459
+        }
+      }
+    },
+    {
+      "id": "option-relationships",
+      "title": "Enforce relationships between options",
+      "variation": "Presence rule uses at_most_one",
+      "feature_cases": 4,
+      "local_mutants_caught": 2,
+      "detected_by_only_first_feature_case": 1,
+      "harbor_nop": {
+        "reward": 0.0,
+        "trial": "option-relationships__xqzJbqc",
+        "harbor_task_checksum": "bf355f46498323c31bb4953626c552677c13b4dbc118bc32a570f93c77542ec2",
+        "feature": {
+          "failed": 4,
+          "passed": 0,
+          "skipped": 0,
+          "total": 4
+        },
+        "upstream": {
+          "failed": 0,
+          "passed": 2434,
+          "skipped": 25,
+          "total": 2459
+        }
+      },
+      "harbor_oracle": {
+        "reward": 1.0,
+        "trial": "option-relationships__aTkAXYw",
+        "harbor_task_checksum": "bf355f46498323c31bb4953626c552677c13b4dbc118bc32a570f93c77542ec2",
+        "feature": {
+          "failed": 0,
+          "passed": 4,
+          "skipped": 0,
+          "total": 4
+        },
+        "upstream": {
+          "failed": 0,
+          "passed": 2434,
+          "skipped": 25,
+          "total": 2459
+        }
+      }
+    },
+    {
+      "id": "command-aliases",
+      "title": "Register first-class command aliases",
+      "variation": "Visible aliases in help and completion",
+      "feature_cases": 3,
+      "local_mutants_caught": 2,
+      "detected_by_only_first_feature_case": 1,
+      "harbor_nop": {
+        "reward": 0.0,
+        "trial": "command-aliases__TCu5T5z",
+        "harbor_task_checksum": "988635c06b6673cf16ca3e35eca4ff117131ec7cf878ef373cca57b5328e0432",
+        "feature": {
+          "failed": 3,
+          "passed": 0,
+          "skipped": 0,
+          "total": 3
+        },
+        "upstream": {
+          "failed": 0,
+          "passed": 2434,
+          "skipped": 25,
+          "total": 2459
+        }
+      },
+      "harbor_oracle": {
+        "reward": 1.0,
+        "trial": "command-aliases__rjYFUfb",
+        "harbor_task_checksum": "988635c06b6673cf16ca3e35eca4ff117131ec7cf878ef373cca57b5328e0432",
+        "feature": {
+          "failed": 0,
+          "passed": 3,
+          "skipped": 0,
+          "total": 3
+        },
+        "upstream": {
+          "failed": 0,
+          "passed": 2434,
+          "skipped": 25,
+          "total": 2459
+        }
+      }
+    },
+    {
+      "id": "choice-prefix",
+      "title": "Unique choice abbreviations",
+      "variation": "Accept prefixes of at least 2 normalized characters by default.",
+      "feature_cases": 4,
+      "local_mutants_caught": 2,
+      "detected_by_only_first_feature_case": 0,
+      "harbor_nop": {
+        "reward": 0.0,
+        "trial": "choice-prefix__P7osk9C",
+        "harbor_task_checksum": "37e53c51a9d92c6a7272d3c35ab6cd842de97bf3bb8142ec122d76a8db6406a6",
+        "feature": {
+          "failed": 4,
+          "passed": 0,
+          "skipped": 0,
+          "total": 4
+        },
+        "upstream": {
+          "failed": 0,
+          "passed": 2434,
+          "skipped": 25,
+          "total": 2459
+        }
+      },
+      "harbor_oracle": {
+        "reward": 1.0,
+        "trial": "choice-prefix__LJxrLGy",
+        "harbor_task_checksum": "37e53c51a9d92c6a7272d3c35ab6cd842de97bf3bb8142ec122d76a8db6406a6",
+        "feature": {
+          "failed": 0,
+          "passed": 4,
+          "skipped": 0,
+          "total": 4
+        },
+        "upstream": {
+          "failed": 0,
+          "passed": 2434,
+          "skipped": 25,
+          "total": 2459
+        }
+      }
+    },
+    {
+      "id": "envvar-delimiter",
+      "title": "Per-option environment delimiters",
+      "variation": "On a custom literal delimiter, preserve empty fields.",
+      "feature_cases": 4,
+      "local_mutants_caught": 2,
+      "detected_by_only_first_feature_case": 0,
+      "harbor_nop": {
+        "reward": 0.0,
+        "trial": "envvar-delimiter__VYSPuHL",
+        "harbor_task_checksum": "f70d05a911bdce79a16037cc9755707cf96fac90355aecfdb5f7b62068bae0c8",
+        "feature": {
+          "failed": 4,
+          "passed": 0,
+          "skipped": 0,
+          "total": 4
+        },
+        "upstream": {
+          "failed": 0,
+          "passed": 2434,
+          "skipped": 25,
+          "total": 2459
+        }
+      },
+      "harbor_oracle": {
+        "reward": 1.0,
+        "trial": "envvar-delimiter__LmEEbSi",
+        "harbor_task_checksum": "f70d05a911bdce79a16037cc9755707cf96fac90355aecfdb5f7b62068bae0c8",
+        "feature": {
+          "failed": 0,
+          "passed": 4,
+          "skipped": 0,
+          "total": 4
+        },
+        "upstream": {
+          "failed": 0,
+          "passed": 2434,
+          "skipped": 25,
+          "total": 2459
+        }
+      }
+    }
+  ]
+}
