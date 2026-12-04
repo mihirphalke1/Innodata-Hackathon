@@ -1,5 +1,5 @@
 const byId = id => document.getElementById(id);
-const tabNames = ["requirements", "validation", "package"];
+const tabNames = ["requirements", "validation", "history", "package"];
 const state = {
   config: null,
   run: null,
@@ -25,13 +25,32 @@ const ui = {
   summary: byId("task-summary"), variation: byId("task-variation"), empty: byId("empty-evidence"),
   tabs: byId("tabs-wrap"), logDetails: byId("log-details"), logStatus: byId("log-status"),
   logRetry: byId("log-retry"), logText: byId("log-text"),
+  engineAi: byId("engine-ai"), engineRecipes: byId("engine-recipes"), target: byId("target"),
+  targetField: byId("target-field"), model: byId("model-label"), pipeline: byId("pipeline"),
+  floor: byId("floor"), candidates: byId("candidates"),
 };
+
+const candidateNames = {
+  proposing: "Proposing", proposed: "Proposed", authoring: "Authoring", checked: "Static check failed",
+  validating: "Running gates", "failed-gates": "Gate failed", repairing: "Auto-repair",
+  reviewing: "Fairness and scope review", "failed-review": "Review issue", accepted: "Accepted", rejected: "Rejected", interrupted: "Not judged (quota)",
+  charter: "Scope charter", "failed-charter": "Charter issue",
+};
+const categoryNames = {
+  behaviour: "Behaviour", output: "Output", "developer-experience": "Developer experience",
+  "security-hardening": "Security hardening", performance: "Performance", extensibility: "Extensibility",
+};
+const stageOrder = ["survey", "propose", "author", "gates", "charter", "repair", "harbor", "package"];
+
+function engine() {
+  return ui.engineAi.checked ? "ai" : "recipes";
+}
 
 const rows = new Map();
 const statusNames = {
   passed: "Passed", failed: "Failed", rejected: "Rejected",
   invalid: "Invalid run", unavailable: "Unavailable", running: "Running",
-  queued: "Queued", pending: "Pending", generated: "Generated",
+  queued: "Queued", pending: "Pending", generated: "Generated", skipped: "Skipped",
   verified: "Verified", completed: "Complete", caught: "Caught", survived: "Survived",
   validated: "Harbor pass", "local-only": "Local pass",
 };
@@ -109,15 +128,30 @@ function renderControls() {
   const busy = state.submitting || activeRun();
   ui.seed.disabled = !config || busy;
   ui.mode.disabled = !config || busy;
-  ui.build.disabled = !config?.baseline_available || busy;
-  setText(ui.buildText, busy ? "Building and validating…" : "Build and validate");
+  ui.engineAi.disabled = !config?.ai_available || busy;
+  ui.engineRecipes.disabled = !config || busy;
+  const ai = engine() === "ai";
+  const replay = ai && config?.ai_replay;
+  ui.target.disabled = !config || busy || Boolean(replay);
+  ui.seed.disabled = ui.seed.disabled || Boolean(replay);
+  if (replay && !busy) { ui.seed.value = replay.seed; ui.target.value = replay.target; }
+  ui.targetField.hidden = !ai;
+  ui.build.disabled = !config?.baseline_available || busy || (ai && !config?.ai_available);
+  setText(ui.buildText, busy ? (ai ? "Factory running…" : "Building and validating…") : ai ? "Start the factory" : "Build and validate");
+  setText(ui.model, !config ? "Checking…" : config.ai_replay ? `${config.ai_replay.model.split("/").pop()} · recorded replay (no key)` : config.ai_available ? `${config.ai_model.split("/").pop()} (free tier)` : "No model key: recipe library only");
+  setText(byId("stage-propose"), ai ? "Model suggests a new feature" : "Seed picks one rule per family");
+  setText(byId("stage-author"), ai ? "Instruction, solution, tests, mutants" : "Recipe renders all four artifacts");
+  setText(byId("stage-repair"), ai ? "Failures fed back; fairness check" : "Not needed: recipes are pre-verified");
+  setText(byId("stage-charter"), ai ? "Sandbox, determinism, not upstream" : "Recipes are reviewed by hand");
 
   let modeNote = "Checking the local workspace…";
   if (config) {
     if (!config.baseline_available) modeNote = "The pinned Click checkout is unavailable. Prepare it using the README and retry.";
     else if (!config.harbor_available) modeNote = `Harbor ${config.harbor_version || "0.25.x"} or Docker is unavailable. Local pytest evidence is still available.`;
-    else if (ui.mode.value === "harbor") modeNote = `Run pytest plus the Harbor ${config.harbor_version || "0.25.x"} NOP and Oracle trials.`;
-    else modeNote = "Run local pytest checks. Choose Harbor to add container trial evidence.";
+    else if (replay) modeNote = `No model key here, so the factory replays the recorded seed ${replay.seed} run: same prompts, same model answers, and every gate re-runs for real${ui.mode.value === "harbor" ? ", then Harbor" : ""}.`;
+    else if (ai) modeNote = `The model keeps proposing until ${ui.target.value || 5} tasks pass every gate${ui.mode.value === "harbor" ? ", then Harbor re-checks them in Docker" : ""}. About a minute per task.`;
+    else if (ui.mode.value === "harbor") modeNote = `Five tasks from the verified recipe library, then the Harbor ${config.harbor_version || "0.25.x"} NOP and Oracle trials.`;
+    else modeNote = "Five tasks from the verified recipe library, checked with local pytest.";
   }
   setText(ui.modeNote, modeNote);
   ui.retry.hidden = !state.networkIssue && (!config || config.baseline_available && config.harbor_available);
@@ -138,14 +172,16 @@ function renderControls() {
   } else if (state.run) {
     const run = state.run;
     if (activeRun()) {
-      title = run.status === "queued" ? "Batch queued" : "Batch in progress";
+      title = run.status === "queued" ? "Batch queued" : run.mode === "ai" ? "Factory running" : "Batch in progress";
       tone = "running";
     } else if (run.status === "failed") {
       title = "Batch stopped";
       tone = "error";
     } else {
       const failed = run.tasks?.some(task => ["failed", "rejected", "invalid"].includes(task.status));
-      title = failed ? "Batch finished with failed checks" : run.harbor ? "Batch complete" : "Local validation complete";
+      title = failed ? "Batch finished with failed checks"
+        : run.mode === "ai" ? (run.status === "completed" ? "Factory complete" : "Factory stopped short of the target")
+        : run.harbor ? "Batch complete" : "Local validation complete";
       tone = failed ? "error" : "complete";
     }
     message = run.error || run.message || "";
@@ -178,7 +214,8 @@ function selectTask(id, explicit = false) {
 
 function renderTasks() {
   const tasks = state.run?.tasks ?? [];
-  const planned = state.config?.families ?? [];
+  const aiRun = state.run ? state.run.mode === "ai" : engine() === "ai";
+  const planned = aiRun ? [] : state.config?.families ?? [];
   const present = new Set(tasks.map(task => task.id));
   const showPlanned = !state.run || activeRun();
   const display = [
@@ -189,7 +226,10 @@ function renderTasks() {
     state.selected = tasks[0].id;
     state.signatures = {};
   }
-  const count = tasks.length ? `${tasks.length} generated` : showPlanned && planned.length ? `${planned.length} planned` : "No packages";
+  const count = tasks.length
+    ? (aiRun ? `${tasks.length} accepted` : `${tasks.length} generated`)
+    : showPlanned && planned.length ? `${planned.length} planned`
+    : aiRun && activeRun() ? "Waiting for the first accepted task" : aiRun ? "Start the factory" : "No packages";
   setText(ui.count, count);
 
   const keep = new Set(display.map(task => task.id));
@@ -215,11 +255,13 @@ function renderTasks() {
         control.addEventListener("click", () => selectTask(task.id, true));
       }
       control.append(make("span", "task-label"), make("span"));
+      control.firstChild.append(make("b"), make("small"));
       row.replaceChildren(control);
     }
     const control = row.firstChild;
     if (!task.planned) control.setAttribute("aria-current", String(task.id === state.selected));
-    setText(control.firstChild, task.title || task.id);
+    setText(control.firstChild.firstChild, task.title || task.id);
+    setText(control.firstChild.lastChild, task.area || (task.planned ? "" : (task.variation || "").replace(/^Model-authored · /, "")));
     const badge = task.planned ? statusLabel("pending", "Planned") : statusLabel(task.status);
     if (control.lastChild.outerHTML !== badge.outerHTML) control.lastChild.replaceWith(badge);
     if (previousRow ? previousRow.nextSibling !== row : ui.list.firstChild !== row) {
@@ -363,6 +405,41 @@ function renderMutants(mutants) {
   parent.append(list);
 }
 
+function renderCharter(charter) {
+  const parent = byId("charter");
+  parent.replaceChildren();
+  if (!charter) return;
+  parent.append(make("h3", "", "Scope charter"));
+  parent.append(make("p", "panel-note", "Checked by running the task, not by reading its description."));
+  const fence = charter.fence_violations || [];
+  const det = charter.determinism || {};
+  const upstream = charter.upstream || {};
+  const surface = charter.attack_surface_added || [];
+  const rows = [
+    ["Category", categoryNames[charter.category] || charter.category || "–", "passed",
+      charter.required_mutant ? `Requires a “${charter.required_mutant}” mutant, which the tests caught.` : "No extra mutant required."],
+    ["Attack-surface diff", surface.length ? `${surface.length} added` : "No new risky calls", surface.length ? "failed" : "passed",
+      "The reference patch adds no eval, exec, subprocess, socket, pickle or shell=True use."],
+    ["Capability fence", fence.length ? `${fence.length} violations` : "0 violations", fence.length ? "failed" : "passed",
+      "Tests ran under an audit hook: no network, processes, native code or writes outside temp directories."],
+    ["Determinism", `${det.stable ?? 0}/${det.runs ?? 0} identical runs`, det.stable === det.runs ? "passed" : "failed",
+      `Orders ${(det.orders || []).join(", ")} with hash seeds ${(det.hash_seeds || []).join(", ")}.`],
+    ["Not upstream", `${(upstream.passed || []).length}/${upstream.total ?? 0} pass on Click main`, (upstream.passed || []).length ? "failed" : "passed",
+      `The hidden tests fail on upstream Click ${String(charter.upstream_commit || "").slice(0, 7)}, so the feature does not exist there.`],
+  ];
+  if (charter.review) rows.push(["Scope review", "Feature, not a bug fix or vulnerability", "passed", charter.review.reason || ""]);
+  const list = make("ul", "evidence-list");
+  for (const [name, value, tone, detail] of rows) {
+    const item = make("li");
+    const heading = make("div", "evidence-heading");
+    heading.append(make("h4", "", `${name} · ${value}`), statusLabel(tone));
+    item.append(heading);
+    if (detail) item.append(make("p", "", detail));
+    list.append(item);
+  }
+  parent.append(list);
+}
+
 function renderPackage(task) {
   const panel = byId("package");
   panel.replaceChildren();
@@ -391,6 +468,111 @@ function renderPackage(task) {
   }
   panel.append(list);
   if (!url) panel.append(make("p", "panel-note", "The download is available after packaging completes."));
+}
+
+function renderHistory(task, candidate) {
+  const panel = byId("history");
+  panel.replaceChildren();
+  if (!candidate) {
+    panel.append(make("h3", "", "Written by a verified recipe"));
+    panel.append(make("p", "panel-note", "The seed chose these rules; the recipe rendered the instruction, reference patch, tests and mutants from them."));
+    const list = make("ul", "evidence-list");
+    for (const [key, value] of Object.entries(task.policy || {})) {
+      const item = make("li");
+      item.append(make("code", "", `${key} = ${value}`));
+      list.append(item);
+    }
+    panel.append(list);
+    return;
+  }
+  panel.append(make("h3", "", `Authored by ${state.run.model?.split("/").pop() || "the model"}`));
+  const category = candidate.category ? ` · Category: ${categoryNames[candidate.category] || candidate.category}` : "";
+  const facts = make("p", "panel-note", `Area: ${candidate.area_title}${category} · Angle: ${candidate.angle} · ${candidate.attempts} attempt${candidate.attempts === 1 ? "" : "s"}`);
+  panel.append(facts);
+  const list = make("ol", "timeline");
+  for (const entry of candidate.log || []) {
+    const item = make("li");
+    item.dataset.step = entry.step;
+    item.append(statusLabel(entry.step === "accepted" ? "passed" : /failed|checked|rejected/.test(entry.step) ? "failed" : "pending", candidateNames[entry.step] || entry.step));
+    item.append(make("p", "", entry.detail));
+    list.append(item);
+  }
+  panel.append(list);
+}
+
+function renderPipeline() {
+  const run = state.run;
+  const states = Object.fromEntries(stageOrder.map(stage => [stage, "idle"]));
+  if (run) {
+    const done = stage => { states[stage] = "done"; };
+    const live = stage => { if (states[stage] !== "done") states[stage] = "active"; };
+    const ai = run.mode === "ai";
+    const statuses = new Set((run.candidates || []).map(item => item.status));
+    const phase = run.phase;
+    const past = ["harbor", "packaging", "complete"].includes(phase);
+    if (run.status !== "queued") done("survey");
+    if (ai) {
+      if (past || (run.candidates || []).length) done("propose");
+      if (statuses.has("proposing")) live("propose");
+      if (statuses.has("authoring")) live("author");
+      if (statuses.has("validating")) live("gates");
+      if (statuses.has("charter")) live("charter");
+      if (statuses.has("repairing") || statuses.has("reviewing")) live("repair");
+      if (past || run.stats?.accepted) { done("author"); done("gates"); done("charter"); }
+      if (past || run.stats?.repairs) done("repair");
+    } else {
+      if (phase !== "queued") { done("propose"); done("author"); }
+      if (phase === "local") live("gates");
+      if (past) { done("gates"); }
+    }
+    if (phase === "harbor") live("harbor");
+    if (["packaging", "complete"].includes(phase) && run.harbor) done("harbor");
+    if (phase === "packaging") live("package");
+    if (phase === "complete") done("package");
+    if (!ai && phase === "complete") { states.repair = "skipped"; states.charter = "skipped"; }
+    if (!run.harbor && phase === "complete") states.harbor = "skipped";
+  }
+  for (const item of ui.pipeline.children) item.dataset.state = states[item.dataset.stage];
+}
+
+function renderFloor() {
+  const run = state.run;
+  const show = run?.mode === "ai";
+  ui.floor.hidden = !show;
+  if (!show) return;
+  const stats = run.stats || {};
+  setText(byId("stat-proposed"), String(stats.proposed ?? 0));
+  setText(byId("stat-accepted"), `${stats.accepted ?? 0}${run.target ? ` / ${run.target}` : ""}`);
+  setText(byId("stat-rejected"), String(stats.rejected ?? 0));
+  setText(byId("stat-repairs"), String(stats.repairs ?? 0));
+  setText(byId("stat-calls"), String(stats.model_calls ?? 0));
+  const decided = (stats.accepted ?? 0) + (stats.rejected ?? 0);
+  setText(byId("stat-rate"), decided ? `${Math.round(100 * (stats.accepted ?? 0) / decided)}%` : "–");
+  updatePart("floor", run.candidates || [], () => {
+    const items = [...(run.candidates || [])].reverse().map(candidate => {
+      const item = make("li", "candidate");
+      item.dataset.status = candidate.status;
+      const head = make("div", "candidate-head");
+      head.append(make("span", "candidate-id", candidate.id), make("span", "area-chip", candidate.area_title));
+      if (candidate.category) head.append(make("span", "area-chip category-chip", categoryNames[candidate.category] || candidate.category));
+      const tone = {accepted: "passed", rejected: "failed", interrupted: "interrupted"}[candidate.status] || "running";
+      head.append(statusLabel(tone, candidateNames[candidate.status] || candidate.status));
+      item.append(head, make("p", "candidate-title", candidate.title));
+      const last = candidate.reason || candidate.log?.at(-1)?.detail;
+      if (last) item.append(make("p", "candidate-detail", last));
+      if (candidate.task) {
+        const open = make("button", "button secondary small", "Inspect task");
+        open.type = "button";
+        open.addEventListener("click", () => {
+          selectTask(candidate.task, true);
+          byId("inspector").scrollIntoView({behavior: "smooth", block: "start"});
+        });
+        item.append(open);
+      }
+      return item;
+    });
+    ui.candidates.replaceChildren(...items);
+  });
 }
 
 function resetLog() {
@@ -437,7 +619,9 @@ function renderInspector() {
   ui.empty.hidden = Boolean(task);
   ui.tabs.hidden = !task;
   setText(ui.heading, task?.title || "Batch evidence");
-  setText(ui.summary, task?.summary || "Build a batch to inspect its requirements, test evidence, and package files.");
+  updatePart("summary", task?.summary || "", () => {
+    ui.summary.replaceChildren(inline(document.createDocumentFragment(), task?.summary || "Build a batch to inspect its requirements, test evidence, and package files."));
+  });
   ui.variation.hidden = !task?.variation;
   setText(ui.variation, task?.variation ? `Variation · ${task.variation}` : "");
   if (!task) return;
@@ -446,7 +630,10 @@ function renderInspector() {
   });
   updatePart("checks", [state.config?.harbor_version, task.checks, state.run.harbor], () => renderChecks(task.checks || []));
   updatePart("mutants", task.mutants || [], () => renderMutants(task.mutants || []));
+  updatePart("charter", task.charter || null, () => renderCharter(task.charter));
   updatePart("package", [task.files, task.download_url], () => renderPackage(task));
+  const candidate = state.run?.candidates?.find(item => item.id === task.candidate);
+  updatePart("history", [task.policy, candidate], () => renderHistory(task, candidate));
   if (!ui.logDetails.hidden && ui.logDetails.open) void fetchLog();
 }
 
@@ -463,6 +650,8 @@ function setTab(name) {
 
 function render() {
   renderControls();
+  renderPipeline();
+  renderFloor();
   renderTasks();
   renderInspector();
 }
@@ -478,6 +667,7 @@ async function refreshSetup() {
     ui.mode.querySelector('[value="harbor"]').disabled = !config.harbor_available;
     if (initial || !ui.seed.value) ui.seed.value = config.default_seed ?? 42;
     if (initial || !config.harbor_available) ui.mode.value = config.harbor_available ? "harbor" : "local";
+    if (initial) (config.ai_available ? ui.engineAi : ui.engineRecipes).checked = true;
   } catch (error) {
     setText(byId("repo-label"), "Checkout unavailable");
     state.networkIssue = error.message || "Couldn’t read the workspace configuration.";
@@ -504,6 +694,8 @@ async function poll() {
     state.networkIssue = "";
     if (Number.isInteger(run.seed)) ui.seed.value = run.seed;
     if (typeof run.harbor === "boolean") ui.mode.value = run.harbor ? "harbor" : "local";
+    if (run.mode) (run.mode === "ai" ? ui.engineAi : ui.engineRecipes).checked = true;
+    if (run.mode === "ai" && Number.isInteger(run.target)) ui.target.value = run.target;
   } catch (error) {
     if (id !== state.runId) return;
     state.pollFailures += 1;
@@ -525,6 +717,8 @@ byId("run-form").addEventListener("submit", async event => {
   event.preventDefault();
   const seed = ui.seed.valueAsNumber;
   if (!Number.isInteger(seed) || seed < 0 || seed > 2147483647 || activeRun() || state.submitting) return;
+  const target = ui.target.valueAsNumber;
+  if (engine() === "ai" && (!Number.isInteger(target) || target < 1 || target > 30)) return;
   state.submitting = true;
   state.networkIssue = "";
   renderControls();
@@ -532,7 +726,7 @@ byId("run-form").addEventListener("submit", async event => {
     const result = await request("/api/runs", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({seed, harbor: ui.mode.value === "harbor"}),
+      body: JSON.stringify({seed, harbor: ui.mode.value === "harbor", engine: engine(), target}),
     });
     if (!result?.id) throw new Error("The server did not return a run identifier.");
     state.run = null;
@@ -554,6 +748,18 @@ byId("run-form").addEventListener("submit", async event => {
 });
 
 ui.mode.addEventListener("change", renderControls);
+ui.target.addEventListener("input", renderControls);
+for (const radio of [ui.engineAi, ui.engineRecipes]) {
+  radio.addEventListener("change", () => {
+    if (!activeRun()) {
+      state.run = null;
+      state.runId = null;
+      state.selected = null;
+      writeRunId(null);
+    }
+    render();
+  });
+}
 ui.retry.addEventListener("click", () => {
   if (activeRun()) {
     clearTimeout(state.pollTimer);

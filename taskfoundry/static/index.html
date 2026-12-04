@@ -17,15 +17,16 @@
         <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span>TaskFoundry</span>
       </div>
-      <span class="edition">Innodata <span aria-hidden="true">/</span> Coding Task Factory</span>
+      <span class="edition">Innodata AI Hackathon <span aria-hidden="true">/</span> Track 1 · Coding Task Factory</span>
     </div>
   </header>
 
   <main class="shell main" id="main" tabindex="-1">
     <section class="intro" aria-labelledby="page-heading">
       <div>
+        <p class="kicker">Reads Click · writes tasks · proves every one</p>
         <h1 id="page-heading">Build a task batch</h1>
-        <p>Generate five Click feature tasks and inspect the tests that qualify them for Harbor.</p>
+        <p>A model proposes and writes new feature tasks for the Click library. Nothing it writes is trusted: each task ships only after unchanged Click scores 0, the reference solution scores 1, and planted almost-right code is caught.</p>
       </div>
       <dl class="checkout">
         <div class="checkout-top">
@@ -36,13 +37,27 @@
           <dt class="sr-only">Full commit hash</dt>
           <dd id="commit-label"></dd>
         </div>
+        <div class="checkout-top model-line">
+          <dt>Task author</dt>
+          <dd id="model-label">Checking…</dd>
+        </div>
       </dl>
     </section>
 
     <section class="run-console" aria-label="Batch controls">
       <form id="run-form">
-        <label for="seed">Batch seed
+        <fieldset class="engine" id="engine">
+          <legend>Engine</legend>
+          <label class="engine-option"><input type="radio" name="engine" value="ai" id="engine-ai" disabled>
+            <span><b>AI factory</b><small>Model proposes, gates verify</small></span></label>
+          <label class="engine-option"><input type="radio" name="engine" value="recipes" id="engine-recipes" disabled>
+            <span><b>Recipe library</b><small>17 hand-verified variants</small></span></label>
+        </fieldset>
+        <label for="seed">Seed
           <input id="seed" name="seed" type="number" step="1" required disabled>
+        </label>
+        <label for="target" id="target-field">Tasks
+          <input id="target" name="target" type="number" step="1" min="1" max="30" value="5" required disabled>
         </label>
         <label for="mode">Validation
           <select id="mode" name="mode" aria-describedby="mode-note" disabled>
@@ -56,6 +71,18 @@
         </button>
         <p id="mode-note" class="mode-note">Checking the local workspace…</p>
       </form>
+
+      <ol class="pipeline" id="pipeline" aria-label="Factory stages">
+        <li data-stage="survey"><span class="node">1</span><b>Read Click</b><small>Public API and passing tests</small></li>
+        <li data-stage="propose"><span class="node">2</span><b>Propose</b><small id="stage-propose">Model suggests a new feature</small></li>
+        <li data-stage="author"><span class="node">3</span><b>Author</b><small id="stage-author">Instruction, solution, tests, mutants</small></li>
+        <li data-stage="gates"><span class="node">4</span><b>Gates</b><small>NOP 0 · Oracle 1 · mutants caught</small></li>
+        <li data-stage="charter"><span class="node">5</span><b>Scope charter</b><small id="stage-charter">Sandbox, determinism, not upstream</small></li>
+        <li data-stage="repair"><span class="node">6</span><b>Repair &amp; review</b><small id="stage-repair">Failures fed back; fairness check</small></li>
+        <li data-stage="harbor"><span class="node">7</span><b>Harbor</b><small>Docker, network off</small></li>
+        <li data-stage="package"><span class="node">8</span><b>Package</b><small>Archives and evidence</small></li>
+      </ol>
+
       <div class="run-footer">
         <div class="run-state">
           <span id="run-indicator" class="indicator" data-state="idle" aria-hidden="true"></span>
@@ -69,6 +96,22 @@
           <a class="button secondary" id="batch-download" hidden>Download batch <span aria-hidden="true">↓</span></a>
         </div>
       </div>
+    </section>
+
+    <section class="floor" id="floor" aria-labelledby="floor-heading" hidden>
+      <div class="floor-header">
+        <h2 id="floor-heading">Factory floor</h2>
+        <p>Every proposal the model made, and what the gates decided.</p>
+      </div>
+      <dl class="stats" id="stats">
+        <div><dt>Proposed</dt><dd id="stat-proposed">0</dd></div>
+        <div data-tone="good"><dt>Accepted</dt><dd id="stat-accepted">0</dd></div>
+        <div data-tone="bad"><dt>Rejected</dt><dd id="stat-rejected">0</dd></div>
+        <div><dt>Auto-repairs</dt><dd id="stat-repairs">0</dd></div>
+        <div><dt>Model calls</dt><dd id="stat-calls">0</dd></div>
+        <div><dt>Acceptance</dt><dd id="stat-rate">–</dd></div>
+      </dl>
+      <ol class="candidates" id="candidates" aria-live="off"></ol>
     </section>
 
     <div class="workbench">
@@ -87,23 +130,27 @@
           <p id="task-variation" class="task-variation" hidden></p>
         </div>
         <div class="empty-evidence" id="empty-evidence">
-          <h3>Expected validation</h3>
+          <h3>What every task must pass</h3>
           <dl>
-            <div><dt>Unchanged baseline</dt><dd>Feature tests fail and regressions pass</dd></div>
-            <div><dt>Reference implementation</dt><dd>Feature and regression tests pass</dd></div>
-            <div><dt>Deliberate behavior mutation</dt><dd>A linked feature test catches the error</dd></div>
+            <div><dt>NOP · unchanged Click</dt><dd>Every new feature test fails, Click's own 2,434 tests pass. Reward 0.0.</dd></div>
+            <div><dt>Oracle · reference solution</dt><dd>Every feature test and every upstream test passes. Reward 1.0.</dd></div>
+            <div><dt>Mutants · almost-right code</dt><dd>Two plausible wrong implementations must each be rejected by the test linked to the rule they break.</dd></div>
+            <div><dt>Scope charter · AI tasks</dt><dd>No new risky calls, no network, processes or stray writes while tests run, identical results in three orders and hash seeds, and no test may pass on newer upstream Click.</dd></div>
+            <div><dt>Harbor · Docker, no network</dt><dd>NOP and Oracle repeated in the organizer's harness inside a sealed container.</dd></div>
           </dl>
         </div>
         <div class="tabs-wrap" id="tabs-wrap" hidden>
           <div class="tabs" role="tablist" aria-label="Task evidence">
             <button type="button" role="tab" id="tab-requirements" aria-selected="true" aria-controls="requirements" tabindex="0">Requirements</button>
             <button type="button" role="tab" id="tab-validation" aria-selected="false" aria-controls="validation" tabindex="-1">Validation</button>
+            <button type="button" role="tab" id="tab-history" aria-selected="false" aria-controls="history" tabindex="-1">How it was made</button>
             <button type="button" role="tab" id="tab-package" aria-selected="false" aria-controls="package" tabindex="-1">Package</button>
           </div>
           <section id="requirements" class="panel instruction" role="tabpanel" aria-labelledby="tab-requirements" tabindex="0"></section>
           <section id="validation" class="panel" role="tabpanel" aria-labelledby="tab-validation" tabindex="0" hidden>
             <div id="checks"></div>
             <div id="mutants"></div>
+            <div id="charter"></div>
             <details class="logs" id="log-details">
               <summary>Verifier log</summary>
               <div class="log-body">
@@ -113,6 +160,7 @@
               </div>
             </details>
           </section>
+          <section id="history" class="panel" role="tabpanel" aria-labelledby="tab-history" tabindex="0" hidden></section>
           <section id="package" class="panel" role="tabpanel" aria-labelledby="tab-package" tabindex="0" hidden></section>
         </div>
       </section>

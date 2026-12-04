@@ -3,6 +3,7 @@
 import copy
 import json
 import mimetypes
+import os
 import re
 import threading
 import uuid
@@ -13,6 +14,16 @@ from pathlib import Path
 from .engine import DEFAULT_SEED, ROOT, check_baseline, check_seed, recipe_batch, run_batch
 from .harbor import preflight
 from .models import CLICK_COMMIT, CLICK_REPO, CLICK_TAG, HARBOR_VERSION
+
+AI_MODEL = "gemini/gemini-3.5-flash-lite"
+ENV_FILE = ROOT / ".env.eval"
+RECORDED = ROOT / "submission" / "ai-run"
+
+
+def model_keys():
+    from .agent_eval import load_env_file
+
+    return load_env_file(ENV_FILE) if ENV_FILE.is_file() else {}
 
 STATIC = Path(__file__).with_name("static")
 RUNS = ROOT / ".agent-run" / "runs"
@@ -41,7 +52,14 @@ class Workbench:
         except (ImportError, OSError, ValueError) as error:
             baseline_error = str(error)
         harbor, detail = preflight()
+        keys = model_keys()
+        live = bool(keys.get("GEMINI_API_KEY") or os.environ.get("GEMINI_API_KEY"))
+        recorded = recorded_run()
+        ai_available = live or recorded is not None
         return {
+            "ai_available": ai_available, "ai_model": AI_MODEL,
+            "ai_replay": None if live or recorded is None else recorded,
+            "ai_error": None if ai_available else "Add GEMINI_API_KEY to .env.eval to use the AI factory.",
             "repo": CLICK_REPO, "commit": CLICK_COMMIT, "tag": CLICK_TAG,
             "harbor_version": HARBOR_VERSION, "default_seed": DEFAULT_SEED,
             "baseline_available": baseline_error is None, "baseline_error": baseline_error,
@@ -49,10 +67,14 @@ class Workbench:
             "families": families,
         }
 
-    def start(self, seed, use_harbor):
+    def start(self, seed, use_harbor, engine="recipes", target=5):
         check_seed(seed)
         if type(use_harbor) is not bool:
             raise ValueError("Choose local pytest or Harbor validation.")
+        if engine not in ("recipes", "ai"):
+            raise ValueError("Choose the AI factory or the recipe library.")
+        if engine == "ai" and (type(target) is not int or not 1 <= target <= 30):
+            raise ValueError("Choose between 1 and 30 tasks.")
         check_baseline(self.baseline)
         with self.lock:
             if self.active:
@@ -62,19 +84,36 @@ class Workbench:
             self.runs[run_id] = {
                 "id": run_id, "status": "queued", "phase": "queued", "seed": seed,
                 "harbor": use_harbor, "message": "Preparing the Click baseline.", "tasks": [],
+                "mode": engine, "target": target if engine == "ai" else 5,
             }
         threading.Thread(
-            target=self.perform, args=(run_id, seed, use_harbor), daemon=True,
+            target=self.perform, args=(run_id, seed, use_harbor, engine, target), daemon=True,
         ).start()
         return run_id
 
-    def perform(self, run_id, seed, use_harbor):
+    def perform(self, run_id, seed, use_harbor, engine="recipes", target=5):
         def remember(report):
             with self.lock:
                 self.runs[run_id] = copy.deepcopy(report)
 
         try:
-            run_batch(self.baseline, RUNS / run_id, seed, use_harbor, remember, run_id)
+            if engine == "ai":
+                from .ai_factory import run_factory
+
+                keys = model_keys()
+                live = bool(keys.get("GEMINI_API_KEY") or os.environ.get("GEMINI_API_KEY"))
+                recorded = None if live else recorded_run()
+                if recorded:
+                    seed, target = recorded["seed"], recorded["target"]
+                run_factory(
+                    self.baseline, RUNS / run_id, seed, target=target, model=AI_MODEL, keys=keys,
+                    workers=3, with_harbor=use_harbor, on_update=remember, run_id=run_id,
+                    replay=RECORDED / "provenance" if recorded else None,
+                    max_candidates=recorded["max_candidates"] if recorded else None,
+                    areas=(recorded.get("areas") or "curated") if recorded else "discovered",
+                )
+            else:
+                run_batch(self.baseline, RUNS / run_id, seed, use_harbor, remember, run_id)
         except Exception as error:
             with self.lock:
                 self.runs[run_id].update(
@@ -97,6 +136,15 @@ class Workbench:
             state.update(status="failed", phase="complete",
                          message="The workbench stopped before this run completed.")
         return state
+
+
+def recorded_run():
+    """The committed AI run that replays without a model key, if present."""
+    manifest = RECORDED / "run.json"
+    if not manifest.is_file() or not (RECORDED / "provenance").is_dir():
+        return None
+    data = json.loads(manifest.read_text())
+    return {key: data.get(key) for key in ("seed", "target", "max_candidates", "model", "areas")}
 
 
 class Busy(Exception):
@@ -199,7 +247,9 @@ def serve_browser(baseline, port):
                 data = json.loads(self.rfile.read(size))
                 if not isinstance(data, dict):
                     raise ValueError("Send a JSON object with seed and harbor fields.")
-                run_id = workbench.start(data.get("seed"), data.get("harbor"))
+                run_id = workbench.start(
+                    data.get("seed"), data.get("harbor"), data.get("engine", "recipes"), data.get("target", 5),
+                )
             except Busy as error:
                 self.send_json({"error": str(error)}, HTTPStatus.CONFLICT)
             except (ValueError, UnicodeError) as error:
