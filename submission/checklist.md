@@ -1,6 +1,6 @@
 # Submission checklist
 
-The official participant guide calls for five deliverables. Team Sunshine: Mihir Phalke (leader) and Aakanksha Singh, K. J. Somaiya College; the deck cover carries these names. The public event page lists December 6, 2026 as the submission deadline. Confirm the exact time, time zone, required fields and upload limits in the participant portal. [Innodata participant guide](https://docs.google.com/document/d/1dk_C057AJFQsL5UzmNZ1YoQB7AWSml7go0NUrX-UrCM/edit) · [Official event page](https://hack2skill.com/event/innodata)
+The official participant guide calls for five deliverables. Team Sunshine: Mihir Phalke (leader) and Aakanksha Singh, K. J. Somaiya College of Engineering, Mumbai; the deck cover carries these names. The public event page lists December 6, 2026 as the submission deadline. Confirm the exact time, time zone, required fields and upload limits in the participant portal. [Innodata participant guide](https://docs.google.com/document/d/1dk_C057AJFQsL5UzmNZ1YoQB7AWSml7go0NUrX-UrCM/edit) · [Official event page](https://hack2skill.com/event/innodata)
 
 | Deliverable | Local artifact | Review before upload |
 | --- | --- | --- |

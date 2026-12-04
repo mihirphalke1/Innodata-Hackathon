@@ -15,4 +15,4 @@ Use the [portal-ready description](portal-copy.md) and the [submission checklist
 | Walkthrough | [Silent captioned video](walkthrough.mp4) and the [demo script](demo-script.md) it follows |
 | Technical explanation | [AI factory, scope charter, gates, variation, evaluation](technical-explanation.md) and [references](references.md) |
 
-Team Sunshine: Mihir Phalke (leader) and Aakanksha Singh, K. J. Somaiya College. The portal controls the exact cutoff, upload fields and size limits.
+Team Sunshine: Mihir Phalke (leader) and Aakanksha Singh, K. J. Somaiya College of Engineering, Mumbai. The portal controls the exact cutoff, upload fields and size limits.
