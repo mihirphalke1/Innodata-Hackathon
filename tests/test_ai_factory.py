@@ -191,3 +191,20 @@ def test_a_spent_daily_quota_stops_the_run_without_rejecting_candidates(tmp_path
     assert state["stats"]["rejected"] == 0 and state["stats"]["accepted"] == 0
     assert {c["status"] for c in state["candidates"]} == {"interrupted"}
     assert len(state["candidates"]) == 1  # Nothing new is proposed once the quota is gone.
+
+
+def test_duplicates_are_caught_by_the_api_names_they_add():
+    known = {"Argument", "Path", "click", "exists"}
+    first = {"title": "Add secure path traversal restriction to Argument via disallow_traversal",
+             "rules": ["Accept `disallow_traversal: bool = False`"]}
+    second = {"title": "Add disallow_traversal restriction to Argument", "rules": ["Reject '..' parts"]}
+    other = {"title": "Add require_empty_dir to Path", "rules": ["`require_empty_dir=True` rejects files"]}
+    claimed = {name: first["title"] for name in ai_factory.new_names(first, known)}
+    assert ai_factory.reused_name(second, known, claimed) == ("disallow_traversal", first["title"])
+    assert ai_factory.reused_name(other, known, claimed) is None
+    assert ai_factory.new_names({"title": "Use exists", "rules": []}, known) == set()
+
+
+def test_prompts_carry_no_user_or_machine_paths():
+    text = "tmp_path = PosixPath('pytest-of-alice/pytest-0/t0') in /Users/alice/repo and /home/bob/x"
+    assert "alice" not in ai_factory.stable(text) and "bob" not in ai_factory.stable(text)

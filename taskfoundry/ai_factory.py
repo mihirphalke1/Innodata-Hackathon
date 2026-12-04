@@ -36,7 +36,7 @@ from .llm import Client, ModelError, QuotaExhausted, ReplayClient, parse_json
 from .models import CLICK_COMMIT, CLICK_REPO, CLICK_TAG, HARBOR_VERSION, Mutant, Recipe
 from .package import apply_changes, archive, check_baseline, files_at, inventory, package_task, write_json
 
-PROMPT_VERSION = "taskfoundry-ai-3"
+PROMPT_VERSION = "taskfoundry-ai-4"
 MAX_REPAIRS = 3
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / ".agent-run" / "cache"
@@ -170,6 +170,26 @@ def duplicate_of(title, previous, context=""):
     return None
 
 
+def new_names(spec, known):
+    """Identifiers a proposal introduces: names in its title and rules that Click does not define yet."""
+    text = " ".join([str(spec.get("title", "")), *map(str, spec.get("rules") or [])])
+    names = set(re.findall(r"`([A-Za-z_][A-Za-z0-9_]*)", text))
+    names |= {name for name in re.findall(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b", text)}
+    return {name for name in names if len(name) > 3 and name not in known}
+
+
+def reused_name(spec, known, claimed):
+    """Return (name, earlier title) when a proposal adds an API name an earlier proposal already added.
+
+    Two proposals that both add `disallow_traversal` are the same feature however differently they
+    are worded, which a title comparison misses.
+    """
+    for name in sorted(new_names(spec, known)):
+        if name in claimed:
+            return name, claimed[name]
+    return None
+
+
 def shorten(text, limit):
     return text if len(text) <= limit else text[:limit].rsplit(" ", 1)[0] + "…"
 
@@ -290,6 +310,12 @@ def category_rule(spec):
     if required:
         rule += (f' One of the two mutants MUST have "kind": "{required[0]}": {required[1]}. '
                  "A test must catch it.")
+    if category == "performance":
+        rule += (" Count work only through a callable the TEST passes in via the public API, for example "
+                 "`calls = []` and `def factory(): calls.append(1); return 'x'`. Then invoke the command with CliRunner "
+                 "and assert both the output and `len(calls)`. Before writing a count, trace the reference code path for "
+                 "that exact invocation: if Click never calls the callable on that path, the expected count is 0. "
+                 "Never patch or count Click's private functions.")
     return rule
 
 
@@ -531,6 +557,8 @@ def stable(text):
     text = re.sub(r"(?:/private)?/(?:var/folders|tmp)/[^\s'\":,)]*", "<tmp>", text)
     text = re.sub(r"[A-Za-z]:\\[^\s'\":,)]*\\Temp\\[^\s'\":,)]*", "<tmp>", text)
     text = re.sub(r"\btmp[a-z0-9_]{6,}\b", "tmpXXXX", text)
+    text = re.sub(r"pytest-of-[^/\s'\"]+", "pytest-of-user", text)  # pytest names its temp folder after the user
+    text = re.sub(r"/(?:Users|home)/[^/\s'\"]+", "/home/user", text)
     return re.sub(r"\b\d+\.\d+s\b", "Xs", text)
 
 
@@ -665,6 +693,9 @@ class Factory:
         self.areas = discover_areas(baseline, "click", CLICK_HINTS, limit=16) if areas == "discovered" else AREAS
         self.offset = self.rng.randrange(len(self.areas))
         self.api = api_map(baseline)
+        # Every identifier Click already uses; a proposal's new names are the ones outside this set.
+        self.known_names = set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", "\n".join(
+            path.read_text() for path in sorted((baseline / "src" / "click").glob("*.py")))))
         # In a replay, use the recorded list so the same regression tests are chosen on any machine.
         self.passed = passed if passed is not None else upstream_outcomes(baseline)
         self.upstream = ensure_upstream(CACHE)
@@ -708,6 +739,19 @@ class Factory:
             self.records.setdefault(candidate_id, []).append({"step": step, **record})
         return parse_json(record["text"])
 
+    def repeats(self, spec, previous, context):
+        """An earlier proposal this one repeats, by wording or by the API names it adds."""
+        title = duplicate_of(spec["title"], [*LIBRARY_FAMILIES, *previous], context)
+        if title:
+            return f"too similar to “{title}”"
+        claimed = {}
+        for earlier in self.state["candidates"]:
+            if earlier.get("spec") and earlier["spec"] is not spec:
+                for name in new_names(earlier["spec"], self.known_names):
+                    claimed.setdefault(name, earlier["spec"]["title"])
+        hit = reused_name(spec, self.known_names, claimed)
+        return f"adds `{hit[0]}`, which “{hit[1]}” already adds" if hit else None
+
     # stages
     def ideate(self, index):
         area = self.areas[(self.offset + index) % len(self.areas)]
@@ -730,19 +774,19 @@ class Factory:
             spec = self.ask(candidate["id"], "ideate", prompt, 0.9)
             if not isinstance(spec.get("title"), str) or not isinstance(spec.get("rules"), list):
                 raise ModelError("The proposal is missing a title or rules.")
-            repeat = duplicate_of(spec["title"], [*LIBRARY_FAMILIES, *previous], context)
+            repeat = self.repeats(spec, previous, context)
             if repeat:
-                self.note(candidate, "proposed", f"Too similar to “{repeat}”. Asking for a different feature.")
+                self.note(candidate, "proposed", f"Repeats an earlier proposal: it {repeat}. Asking for a different feature.")
                 spec = self.ask(candidate["id"], "ideate-again", prompt + f"""
 
-Your first proposal, "{spec['title']}", repeats the existing task "{repeat}". Propose a clearly different feature.""", 0.9)
+Your first proposal, "{spec['title']}", repeats existing work: it {repeat}. Propose a clearly different feature.""", 0.9)
                 if not isinstance(spec.get("title"), str) or not isinstance(spec.get("rules"), list):
                     raise ModelError("The proposal is missing a title or rules.")
-                repeat = duplicate_of(spec["title"], [*LIBRARY_FAMILIES, *previous], context)
+                repeat = self.repeats(spec, previous, context)
                 if repeat:
                     with self.lock:
                         candidate.update(title=spec["title"][:90], spec=spec)
-                    self.reject(candidate, f"Duplicate proposal: too similar to “{repeat}”.")
+                    self.reject(candidate, f"Duplicate proposal: it {repeat}.")
                     return None
         except ModelError as error:
             self.reject(candidate, f"Proposal failed: {error}")
