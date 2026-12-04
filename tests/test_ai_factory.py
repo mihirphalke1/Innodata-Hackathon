@@ -6,7 +6,7 @@ from taskfoundry import ai_factory
 from taskfoundry.ai_factory import Rejected, apply_edits, run_factory
 from taskfoundry.ai_factory import test_ids as collect_test_ids
 from taskfoundry.engine import DEFAULT_BASELINE
-from taskfoundry.llm import QuotaExhausted, ReplayClient, parse_json, prompt_hash
+from taskfoundry.llm import QuotaExhausted, ReplayClient, parse_json, prompt_hash, retry_after
 
 ANCHOR = "    @property\n    def stdout(self) -> str:"
 FEATURE = '''    @property
@@ -208,3 +208,9 @@ def test_duplicates_are_caught_by_the_api_names_they_add():
 def test_prompts_carry_no_user_or_machine_paths():
     text = "tmp_path = PosixPath('pytest-of-alice/pytest-0/t0') in /Users/alice/repo and /home/bob/x"
     assert "alice" not in ai_factory.stable(text) and "bob" not in ai_factory.stable(text)
+
+
+def test_retry_delay_is_read_from_the_provider_answer():
+    assert retry_after('{"retryDelay": "74797s"}') == 74797.0  # a spent daily quota: hours away
+    assert retry_after('{"retryDelay": "12.5s"}') == 12.5  # an ordinary rate limit: wait and retry
+    assert retry_after("") == 0.0

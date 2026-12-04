@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import random
+import re
 import threading
 import time
 import urllib.error
@@ -32,6 +33,12 @@ class QuotaExhausted(RuntimeError):
     Deliberately not a ModelError: a candidate must not be rejected for it. The factory stops
     cleanly instead and keeps every task it has already accepted.
     """
+
+
+def retry_after(body):
+    """Seconds the provider asks us to wait (Gemini's "retryDelay"), or 0 when it does not say."""
+    match = re.search(r'"retryDelay":\s*"(\d+(?:\.\d+)?)s"', body)
+    return float(match.group(1)) if match else 0.0
 
 
 def prompt_hash(system, prompt):
@@ -129,10 +136,13 @@ class Client:
             try:
                 text, (tokens_in, tokens_out) = self._request(system, prompt, temperature, max_tokens)
             except urllib.error.HTTPError as error:
-                if error.code == 429 and "PerDay" in error.read().decode(errors="replace"):
+                body = error.read().decode(errors="replace") if error.code == 429 else ""
+                wait = retry_after(body)
+                # Only a daily quota with a reset hours away is final; short waits are ordinary rate limits.
+                if "PerDay" in body and wait >= 3600:
                     raise QuotaExhausted(f"{self.model} has used its daily request quota.") from None
                 if error.code in RETRYABLE and attempt < self.retries:
-                    time.sleep(delay + random.uniform(0, 2))
+                    time.sleep(min(max(delay, wait), 120) + random.uniform(0, 2))
                     delay = min(delay * 2, 90)
                     continue
                 raise ModelError(f"{self.model} returned HTTP {error.code}.") from None
