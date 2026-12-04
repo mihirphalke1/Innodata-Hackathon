@@ -313,7 +313,7 @@ def main():
                 "TaskFoundry", "Automated · verified · reproducible coding tasks",
                 f"{fill['proposed']} proposals → {fill['accepted']} proven tasks · NOP 0.0 / Oracle 1.0 in Docker · "
                 "every mutant caught<br><br><b style='color:#15352d'>Mihir Phalke · Aakanksha Singh</b>"
-                "<br>K. J. Somaiya College"))
+                "<br>K. J. Somaiya College of Engineering, Mumbai"))
             start = scene(page, 15, "b", origin)
             hold(start, scenes[15]["seconds"] + 0.5)
             context.close()

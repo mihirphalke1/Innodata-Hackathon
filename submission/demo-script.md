@@ -106,5 +106,5 @@ On screen: Terminal card with the replay and audit commands and their output.
 ## 16. Thank you
 
 Duration: 8
-Caption: TaskFoundry: automated, verified, reproducible coding tasks. Mihir Phalke and Aakanksha Singh, K. J. Somaiya College.
+Caption: TaskFoundry: automated, verified, reproducible coding tasks. Mihir Phalke and Aakanksha Singh, K. J. Somaiya College of Engineering, Mumbai.
 On screen: Closing card.
