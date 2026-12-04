@@ -4,9 +4,9 @@ The official participant guide calls for five deliverables. Confirm the register
 
 | Deliverable | Local artifact | Review before upload |
 | --- | --- | --- |
-| Runnable source | [Project README](../README.md) and this repository | Confirm the exact Click checkout, Python setup and Harbor version. Run generation from the documented command. |
+| Runnable source | [Project README](../README.md), the clean source in the submission bundle and [replay commands](judge-quickstart.md) | Confirm the exact Click checkout, Python setup and Harbor version. Run generation from the documented command. |
 | Five sample task packages | [Seed 42 task archive](taskfoundry-seed-42.zip) | Extract the archive. Each task should have its instruction, base commit and license metadata, Dockerfile, reference patch, verifier, and two test manifests. |
-| Validation evidence | Reports and verifier logs in the [seed 42 archive](taskfoundry-seed-42.zip), [QA log](../docs/build/QA.md), [desktop evidence](evidence/desktop-validation.png) and [mobile evidence](evidence/mobile-validation.png) | Confirm five Docker NOP trials scored zero with passing regressions, five Oracle trials scored one, and the local mutation checks report the designated feature failures. |
+| Validation evidence | Reports and verifier logs in the [seed 42 archive](taskfoundry-seed-42.zip) and [seed 5 archive](taskfoundry-seed-5.zip), [QA log](../docs/build/QA.md), [desktop evidence](evidence/desktop-validation.png) and [mobile evidence](evidence/mobile-validation.png) | For each seed, confirm five Docker NOP trials scored zero with passing regressions and five Oracle trials scored one. Check that the local mutation checks report the designated feature failures. |
 | Technical explanation | [Technical explanation](technical-explanation.md) and [references](references.md) | Include implementation and validation limitations, the pinned upstream license, and AI-assistance disclosure. |
 | Walkthrough | [Captioned walkthrough](walkthrough.mp4) and [demo script](demo-script.md) | Play the complete video and verify generation, task inspection, validation, and export are visible. |
 

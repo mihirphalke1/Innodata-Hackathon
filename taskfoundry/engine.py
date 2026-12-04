@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .models import CLICK_COMMIT, CLICK_REPO, CLICK_TAG, HARBOR_VERSION
 from .package import (
-    VERIFIER, apply_changes, archive, check_baseline, files_at, git, inventory,
+    apply_changes, archive, canonical_patch, check_baseline, files_at, git, inventory,
     package_task, write_json,
 )
 
@@ -46,6 +46,16 @@ def make_checkout(baseline, destination):
     )
 
 
+def sanitize_local_log(log, task, checkout=None):
+    text = log.read_text(errors="replace")
+    locations = [(task, "[task]"), (ROOT, "[workspace]"), (Path.home(), "[home]")]
+    if checkout is not None:
+        locations.insert(0, (checkout, "[checkout]"))
+    for path, label in locations:
+        text = text.replace(str(path), label)
+    log.write_text(text)
+
+
 def run_check(checkout, task, evidence, key):
     report = evidence / f"{key}.json"
     log = evidence / f"{key}.log"
@@ -55,8 +65,8 @@ def run_check(checkout, task, evidence, key):
     env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
     env["PYTHONHASHSEED"] = "0"
     command = [
-        sys.executable, str(VERIFIER), "--repo", str(checkout),
-        "--tests", str(task / "tests"), "--report", str(report),
+        sys.executable, str(task / "tests" / "verify.py"), "--repo", str(checkout),
+        "--baseline-commit", CLICK_COMMIT, "--report", str(report),
     ]
     with log.open("w") as output:
         try:
@@ -66,6 +76,7 @@ def run_check(checkout, task, evidence, key):
             )
         except subprocess.TimeoutExpired:
             output.write("\nTaskFoundry: verification exceeded 180 seconds.\n")
+    sanitize_local_log(log, task, checkout)
     if report.is_file():
         return json.loads(report.read_text())
     invalid = {"reward": None, "errors": ["Verifier did not emit a report. Inspect the runner log."]}
@@ -78,7 +89,7 @@ def patch_for(baseline, changes, scratch):
         checkout = Path(directory) / "repo"
         make_checkout(baseline, checkout)
         apply_changes(checkout, changes)
-        patch = git(checkout, "diff", "--no-ext-diff", "--binary", "HEAD")
+        patch = canonical_patch(checkout)
         if not patch.strip():
             raise ValueError("Recipe emitted an empty reference or mutant patch.")
         return patch
@@ -113,7 +124,7 @@ def validate_task_local(baseline, task, evidence, recipe, scratch, update):
             make_checkout(baseline, checkout)
             apply_patch(checkout, task / "solution" / "reference.patch")
             apply_changes(checkout, mutant.changes)
-            patch = git(checkout, "diff", "--no-ext-diff", "--binary", "HEAD")
+            patch = canonical_patch(checkout)
             (evidence / f"{mutant.id}.patch").write_bytes(patch)
             result = run_check(checkout, task, evidence, mutant.id)
             update(mutant.id, result)

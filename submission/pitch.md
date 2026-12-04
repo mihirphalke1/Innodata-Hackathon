@@ -16,10 +16,10 @@ Show the unique choice abbreviations task. The requirements cover exact-match pr
 
 ## 4. Harbor trials make the result auditable
 
-On seed 42, all five NOP trials scored 0.0 and all five Oracle trials scored 1.0. All 18 feature cases failed on NOP and passed on Oracle. Each Docker trial passed 2,434 upstream tests. The full local feature suite caught all 10 deliberate mistakes. The first declared feature test per task caught 4 of the same 10.
+On seed 42, all five NOP trials scored 0.0 and all five Oracle trials scored 1.0. All 18 feature cases failed on NOP and passed on Oracle. Each Docker trial passed 2,434 upstream tests. The full local feature suite caught all 10 deliberate mistakes. The best single existing test per task, picked after seeing the outcomes, would have caught 7 of the same 10.
 
 ## 5. Rerun one package from the archive
 
-Point judges to the source, sample archive, structured reports and walkthrough. The factory targets five curated Click feature families and uses no model API at runtime. Seed 5 changed all five policies and passed local validation. Additional repositories require additional recipes and validation.
+Show judges how to replay a package from the archive. Seed 5 changed all five policies and passed the full Harbor matrix. Share the one-task pilot in which an independent Codex candidate earned 1.0 in Harbor. The generator uses deterministic Click recipes. Additional repositories require their own recipes and validation.
 
 [Organizer template](https://docs.google.com/presentation/d/1fXZJ86GvJ-UnR4C7CkeWoTnzNqC7-gznV7efty8Su50/edit) · [Technical explanation](technical-explanation.md) · [References](references.md)

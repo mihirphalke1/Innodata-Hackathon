@@ -7,9 +7,9 @@ from zipfile import ZipFile
 
 import pytest
 
-from taskfoundry.engine import DEFAULT_BASELINE, check_seed, gate, run_batch
+from taskfoundry.engine import DEFAULT_BASELINE, check_seed, gate, make_checkout, run_batch, run_check
 from taskfoundry.models import CLICK_COMMIT
-from taskfoundry.package import VERIFIER
+from taskfoundry.package import VERIFIER, check_baseline
 from taskfoundry.verifier import FEATURE_FILE, counts, load_manifest
 
 
@@ -83,13 +83,21 @@ def test_staged_feature_failures_are_distinct_from_upstream_and_setup(tmp_path):
 
 
 @pytest.mark.skipif(not (DEFAULT_BASELINE / ".git").exists(), reason="Fetch the pinned Click baseline first")
-def test_generation_reproducibility_and_harbor_package_layout(tmp_path):
+def test_generation_reproducibility_and_harbor_package_layout(tmp_path, monkeypatch):
     a, b, alternative = (tmp_path / name for name in ("first", "repeat", "alternative"))
     baseline_commit = subprocess.check_output(
         ["git", "-C", str(DEFAULT_BASELINE), "rev-parse", "HEAD"], text=True,
     ).strip()
     assert baseline_commit == CLICK_COMMIT
     first = run_batch(DEFAULT_BASELINE, a, 42, generate_only=True)
+    settings = {
+        "color.ui": "always", "diff.noprefix": "true", "diff.context": "8",
+        "diff.algorithm": "patience", "core.abbrev": "12",
+    }
+    monkeypatch.setenv("GIT_CONFIG_COUNT", str(len(settings)))
+    for index, (key, value) in enumerate(settings.items()):
+        monkeypatch.setenv(f"GIT_CONFIG_KEY_{index}", key)
+        monkeypatch.setenv(f"GIT_CONFIG_VALUE_{index}", value)
     repeated = run_batch(DEFAULT_BASELINE, b, 42, generate_only=True)
     alternate = run_batch(DEFAULT_BASELINE, alternative, 3, generate_only=True)
 
@@ -114,3 +122,25 @@ def test_generation_reproducibility_and_harbor_package_layout(tmp_path):
         assert archive.read_bytes() == (b / "exports" / archive.name).read_bytes()
         with ZipFile(archive) as exported:
             assert {Path(name).relative_to(task["id"]).as_posix() for name in exported.namelist()} == required
+
+
+@pytest.mark.skipif(not (DEFAULT_BASELINE / ".git").exists(), reason="Fetch the pinned Click baseline first")
+def test_run_uses_pinned_regression_tests_and_config(tmp_path, monkeypatch):
+    checkout = tmp_path / "candidate"
+    make_checkout(DEFAULT_BASELINE, checkout)
+    (checkout / "extra.txt").write_text("untracked fixture\n")
+    monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
+    monkeypatch.setenv("GIT_CONFIG_KEY_0", "status.showUntrackedFiles")
+    monkeypatch.setenv("GIT_CONFIG_VALUE_0", "no")
+    with pytest.raises(ValueError, match="untracked files"):
+        check_baseline(checkout)
+
+    run_batch(DEFAULT_BASELINE, tmp_path / "batch", 42, generate_only=True)
+    (checkout / "pyproject.toml").write_text("deliberately invalid configuration\n")
+    (checkout / "tests" / "test_utils" / "test__expand_args.py").write_text(
+        "def test_expand_args():\n    assert False\n"
+    )
+    evidence = tmp_path / "evidence"
+    evidence.mkdir()
+    report = run_check(checkout, tmp_path / "batch" / "tasks" / "choice-prefix", evidence, "nop")
+    assert gate("nop", report)[0] == "passed", report

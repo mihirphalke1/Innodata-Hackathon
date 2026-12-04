@@ -1,0 +1,83 @@
+{
+  "task": "choice-prefix",
+  "seed": 42,
+  "candidate": "OpenAI Codex native subagent. Exact model version not exposed in the trial record.",
+  "attempt": 1,
+  "inputs": [
+    "clean Click 8.5.1 checkout",
+    "generated choice-prefix instruction.md"
+  ],
+  "instructions": "Use only the given instruction and checkout. Preserve the existing Click behavior.",
+  "withheld": [
+    "reference patch",
+    "TaskFoundry feature tests"
+  ],
+  "isolation": "Separate checkout and a fresh agent context. Evaluation was performed after the candidate was submitted.",
+  "candidate_source_sha256": "43015633235c0cf5b0f4e02623161c029f800ff313c1c3f3025a92fd4dc1ea22",
+  "host": "macOS arm64, local pytest",
+  "pinned_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "result": {
+    "errors": [],
+    "feature": {
+      "failed": 0,
+      "passed": 4,
+      "skipped": 0,
+      "total": 4
+    },
+    "feature_cases": {
+      "test_ambiguous_prefix_lists_matches": "passed",
+      "test_exact_value_beats_prefix": "passed",
+      "test_minimum_prefix_and_opt_out": "passed",
+      "test_unique_normalized_prefix": "passed"
+    },
+    "pytest_exit": 0,
+    "regression": {
+      "failed": 0,
+      "passed": 2433,
+      "skipped": 26,
+      "total": 2459
+    },
+    "regression_manifest": {
+      "tests/test_options.py::test_case_insensitive_choice": "passed",
+      "tests/test_options.py::test_case_insensitive_choice_returned_exactly": "passed",
+      "tests/test_options.py::test_missing_choice": "passed",
+      "tests/test_options.py::test_option_help_preserve_paragraphs": "passed"
+    },
+    "reward": 1.0
+  },
+  "harbor_replay_with_candidate_source": {
+    "runner": "Harbor 0.25.0 in Docker",
+    "trial": "choice-prefix-independent__PdVbjcK",
+    "task_checksum": "8e0974008c2644a03ae1bcf4144640b0209500cb9ea8ef0c80aff1ac7c3eee13",
+    "native_reward": 1.0,
+    "verifier_result": {
+      "errors": [],
+      "feature": {
+        "failed": 0,
+        "passed": 4,
+        "skipped": 0,
+        "total": 4
+      },
+      "feature_cases": {
+        "test_ambiguous_prefix_lists_matches": "passed",
+        "test_exact_value_beats_prefix": "passed",
+        "test_minimum_prefix_and_opt_out": "passed",
+        "test_unique_normalized_prefix": "passed"
+      },
+      "pytest_exit": 0,
+      "regression": {
+        "failed": 0,
+        "passed": 2434,
+        "skipped": 25,
+        "total": 2459
+      },
+      "regression_manifest": {
+        "tests/test_options.py::test_case_insensitive_choice": "passed",
+        "tests/test_options.py::test_case_insensitive_choice_returned_exactly": "passed",
+        "tests/test_options.py::test_missing_choice": "passed",
+        "tests/test_options.py::test_option_help_preserve_paragraphs": "passed"
+      },
+      "reward": 1.0
+    }
+  }
+}

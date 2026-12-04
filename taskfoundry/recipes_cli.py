@@ -258,7 +258,7 @@ def _relationship_recipe(source: str, exclusive: bool) -> Recipe:
         "        provided_sources = {ParameterSource.COMMANDLINE}\n",
     )
     feature_tests = _tests(r'''
-        def make_cli(relationship=None):
+        def make_cli(relationship=None, *, port_type=int):
             if relationship is None:
                 relationship = (RELATION, "color", "port")
 
@@ -269,7 +269,7 @@ def _relationship_recipe(source: str, exclusive: bool) -> Recipe:
                 "deploy",
                 params=[
                     click.Option(["--color/--no-color"], default=False),
-                    click.Option(["--port"], type=int, default=0, envvar="DELIVERY_PORT"),
+                    click.Option(["--port"], type=port_type, default=0, envvar="DELIVERY_PORT"),
                 ],
                 callback=run,
                 option_relationships=(relationship,),
@@ -285,12 +285,22 @@ def _relationship_recipe(source: str, exclusive: bool) -> Recipe:
             result = runner.invoke(cli, ACCEPTED_USE, env={"DELIVERY_PORT": None})
             assert result.exit_code == 0, result.output
             assert result.output.startswith("accepted False ")
+            empty_arg = runner.invoke(
+                make_cli(port_type=str), ENVIRONMENT_USE + ["--port", ""],
+                env={"DELIVERY_PORT": None},
+            )
+            assert empty_arg.exit_code == 2, empty_arg.output
+            assert "color" in empty_arg.output and "port" in empty_arg.output
+            assert "accepted" not in empty_arg.output
 
         def test_relationship_honors_sources():
             cli = make_cli()
             runner = CliRunner()
             result = runner.invoke(cli, ENVIRONMENT_USE, env={"DELIVERY_PORT": "0"})
             assert result.exit_code == 2, result.output
+            empty_env = runner.invoke(make_cli(port_type=str), ENVIRONMENT_USE, env={"DELIVERY_PORT": ""})
+            assert empty_env.exit_code == 0, empty_env.output
+            assert empty_env.output == "accepted False 0\n"
             fallback = runner.invoke(
                 cli, [], env={"DELIVERY_PORT": None}, default_map={"port": 41, "color": True},
             )
@@ -326,7 +336,7 @@ def _relationship_recipe(source: str, exclusive: bool) -> Recipe:
             A deployment command needs a declarative rule relating its inputs before the command callback runs.
 
             1. Add a keyword-only option_relationships argument to click.Command, defaulting to an empty sequence. Accept a sequence of (rule, option_name, option_name, ...) tuples where rule is {relation} and there are at least two distinct option names in params. Names are internal names such as output_file, independent of flag spelling. Invalid rules or member names raise ValueError during construction.
-            2. For each declared relationship, {formal}. Options supplied on the command line or via environment variables are present even when their value is false, empty, or zero. Defaults, default-map values, and prompt results do not count toward presence.
+            2. For each declared relationship, {formal}. An option is present if Click resolves its source to COMMANDLINE or ENVIRONMENT, even if its value is false, empty, or zero. A literal empty string passed as a command-line argument counts as present. A raw empty environment variable remains unset under Click's existing resolution rules. Defaults, default-map values, and prompt results do not count toward presence.
             3. Report a Click usage error identifying the affected option names. Do not invoke the command callback on violations.
             4. Preserve eager help and skip the relationship check during resilient parsing, used for actions such as completion. Commands with no relationships retain current behavior.
 

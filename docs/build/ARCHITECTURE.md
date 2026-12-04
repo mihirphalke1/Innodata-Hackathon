@@ -39,7 +39,7 @@ Harbor 0.25.0 declares `1.4` as its default schema and preserves arbitrary keys 
 
 ## Evidence and acceptance
 
-Capture exact node IDs and test phases with a pytest plugin or equivalent structured report. Score completed test bodies. Missing, skipped, uncollected, setup-failed, teardown-failed, and timed-out expected cases make a run invalid. A feature test must observe absence in its test body. Importing a new API at module scope can turn NOP into a collection failure. The pytest process exit code alone cannot identify which contract was exercised. [Pytest exit codes](https://docs.pytest.org/en/stable/reference/exit-codes.html)
+Capture exact node IDs and test phases with a pytest plugin or equivalent structured report. Score completed test bodies. Missing, skipped, uncollected, setup-failed, teardown-failed, and timed-out expected cases make a run invalid. A feature test must observe absence in its test body. The verifier reads the upstream tests and pytest configuration from the pinned Git commit into a separate directory and imports candidate source from its checkout. Importing a new API at module scope can turn NOP into a collection failure. The pytest process exit code alone cannot identify which contract was exercised. [Pytest exit codes](https://docs.pytest.org/en/stable/reference/exit-codes.html)
 
 | State | Feature cases | Regression cases | Expected evidence |
 | --- | --- | --- | --- |

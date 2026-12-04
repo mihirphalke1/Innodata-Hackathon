@@ -11,10 +11,10 @@ from .models import CLICK_COMMIT, CLICK_REPO, CLICK_TAG, HARBOR_VERSION, Recipe
 from .verifier import FEATURE_FILE
 
 VERIFIER = Path(__file__).with_name("verifier.py")
-TEST_RUNNER = """#!/usr/bin/env bash
+TEST_RUNNER = f"""#!/usr/bin/env bash
 set -eu
 mkdir -p /logs/verifier
-python /tests/verify.py --repo /app --report /logs/verifier/taskfoundry.json --reward /logs/verifier/reward.txt
+python /tests/verify.py --repo /app --baseline-commit {CLICK_COMMIT} --report /logs/verifier/taskfoundry.json --reward /logs/verifier/reward.txt
 """
 SOLVER = """#!/usr/bin/env bash
 set -eu
@@ -50,13 +50,22 @@ def git(repo, *args):
     ).stdout
 
 
+def canonical_patch(repo):
+    return git(
+        repo, "diff", "--no-color", "--no-ext-diff", "--no-textconv",
+        "--src-prefix=a/", "--dst-prefix=b/", "--diff-algorithm=myers",
+        "--unified=3", "--inter-hunk-context=0", "--indent-heuristic", "--abbrev=7",
+        "--binary", "HEAD",
+    )
+
+
 def check_baseline(repo):
     if not repo.is_dir():
         raise ValueError("Click checkout is missing. Run the setup commands in the README.")
     try:
         commit = git(repo, "rev-parse", "HEAD").decode().strip()
         top = Path(git(repo, "rev-parse", "--show-toplevel").decode().strip()).resolve()
-        dirty = git(repo, "status", "--porcelain")
+        dirty = git(repo, "status", "--porcelain", "--untracked-files=all")
     except subprocess.CalledProcessError as exc:
         raise ValueError("The configured Click baseline is not a readable Git checkout.") from exc
     if top != repo.resolve() or commit != CLICK_COMMIT:

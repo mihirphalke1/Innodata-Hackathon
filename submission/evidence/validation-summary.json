@@ -1,246 +1,312 @@
 {
+  "primary_seed": 42,
   "baseline_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
-  "seed": 42,
   "harbor_version": "0.25.0",
-  "archive_sha256": "e95fc02272b0577cb2b77b3c3e0ef9b3e9a39813c3bc071cf996bca25a8b2f52",
-  "browser": {
-    "chromium": "145.0.7632.6",
-    "run_id": "eab4b208680f",
-    "checks": [
-      "invalid seed rejected",
-      "cross-origin request rejected",
-      "real build POST accepted",
-      "overlapping run rejected",
-      "run resumed after refresh",
-      "five task rows, requirements inspectable",
-      "keyboard moves across evidence tabs",
-      "verifier log rendered",
-      "real single and batch download archives opened successfully",
-      "mobile viewport has no horizontal page overflow",
-      "no uncaught browser errors"
-    ],
-    "mode": "harbor",
-    "seed": 42
-  },
-  "feature_cases": 18,
-  "mutants_caught": 10,
-  "mutants_caught_by_only_first_declared_case": 4,
-  "alternate_seed_local": {
-    "seed": 5,
-    "policies_changed": 5,
-    "validated_tasks": 5,
-    "mutants_caught": 10
-  },
-  "tasks": [
+  "different_families_between_seeds": 5,
+  "batches": [
     {
-      "id": "grouped-option-help",
-      "title": "Group options in CLI help",
-      "variation": "Custom sections use alphabetical heading order",
-      "feature_cases": 3,
-      "local_mutants_caught": 2,
-      "detected_by_only_first_feature_case": 2,
-      "harbor_nop": {
-        "reward": 0.0,
-        "trial": "grouped-option-help__S9HZtg7",
-        "harbor_task_checksum": "c31f934c535d43a1ff71b4a3f8818c4d67a1782c61b73027a4949d99c01cb6ce",
-        "feature": {
-          "failed": 3,
-          "passed": 0,
-          "skipped": 0,
-          "total": 3
+      "status": "verified",
+      "seed": 42,
+      "archive_sha256": "5cf1d88fba1d900083508dadeb5af017e8917ca7473b821ab0b676d7f7442001",
+      "baseline_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "harbor_version": "0.25.0",
+      "task_count": 5,
+      "harbor_trials": 10,
+      "upstream_failures": 0,
+      "feature_cases": 18,
+      "mutants": 10,
+      "first_case_detected": 4,
+      "best_single_case_detected": 7,
+      "full_suite_detected": 10,
+      "families": [
+        {
+          "id": "grouped-option-help",
+          "variation": "Custom sections use alphabetical heading order",
+          "feature_cases": 3,
+          "harbor": {
+            "nop": {
+              "reward": 0.0,
+              "upstream_passed": 2434,
+              "task_checksum": "d3fdbc28e7ea5a70ebff7e9bc37a6637cf9a6b0e1d7be362120036a18d819c66"
+            },
+            "oracle": {
+              "reward": 1.0,
+              "upstream_passed": 2434,
+              "task_checksum": "d3fdbc28e7ea5a70ebff7e9bc37a6637cf9a6b0e1d7be362120036a18d819c66"
+            }
+          },
+          "mutants": 2,
+          "first_case": "test_group_order",
+          "first_case_detected": 2,
+          "best_single_case_in_hindsight": "test_group_order",
+          "best_single_case_detected": 2,
+          "full_suite_detected": 2
         },
-        "upstream": {
-          "failed": 0,
-          "passed": 2434,
-          "skipped": 25,
-          "total": 2459
-        }
-      },
-      "harbor_oracle": {
-        "reward": 1.0,
-        "trial": "grouped-option-help__ddjaB79",
-        "harbor_task_checksum": "c31f934c535d43a1ff71b4a3f8818c4d67a1782c61b73027a4949d99c01cb6ce",
-        "feature": {
-          "failed": 0,
-          "passed": 3,
-          "skipped": 0,
-          "total": 3
+        {
+          "id": "option-relationships",
+          "variation": "Presence rule uses at_most_one",
+          "feature_cases": 4,
+          "harbor": {
+            "nop": {
+              "reward": 0.0,
+              "upstream_passed": 2434,
+              "task_checksum": "464826e63a711c2a5a61c4ffb81ff75f033afd0e92fc7f579a5b757cd0bace8e"
+            },
+            "oracle": {
+              "reward": 1.0,
+              "upstream_passed": 2434,
+              "task_checksum": "464826e63a711c2a5a61c4ffb81ff75f033afd0e92fc7f579a5b757cd0bace8e"
+            }
+          },
+          "mutants": 2,
+          "first_case": "test_relationship_rejects_selected_values",
+          "first_case_detected": 1,
+          "best_single_case_in_hindsight": "test_relationship_honors_sources",
+          "best_single_case_detected": 2,
+          "full_suite_detected": 2
         },
-        "upstream": {
-          "failed": 0,
-          "passed": 2434,
-          "skipped": 25,
-          "total": 2459
+        {
+          "id": "command-aliases",
+          "variation": "Visible aliases in help and completion",
+          "feature_cases": 3,
+          "harbor": {
+            "nop": {
+              "reward": 0.0,
+              "upstream_passed": 2434,
+              "task_checksum": "e8a8c367c302bf023fbaebb3cad875bb60d3393d20a9f6df02d4f99b77b1a2dc"
+            },
+            "oracle": {
+              "reward": 1.0,
+              "upstream_passed": 2434,
+              "task_checksum": "e8a8c367c302bf023fbaebb3cad875bb60d3393d20a9f6df02d4f99b77b1a2dc"
+            }
+          },
+          "mutants": 2,
+          "first_case": "test_alias_uses_registration_context",
+          "first_case_detected": 1,
+          "best_single_case_in_hindsight": "test_alias_uses_registration_context",
+          "best_single_case_detected": 1,
+          "full_suite_detected": 2
+        },
+        {
+          "id": "choice-prefix",
+          "variation": "Accept prefixes of at least 2 normalized characters by default.",
+          "feature_cases": 4,
+          "harbor": {
+            "nop": {
+              "reward": 0.0,
+              "upstream_passed": 2434,
+              "task_checksum": "754926647b76550896bb55a78aeab628d47fcf75cac1d310e6b6c8bbb3200356"
+            },
+            "oracle": {
+              "reward": 1.0,
+              "upstream_passed": 2434,
+              "task_checksum": "754926647b76550896bb55a78aeab628d47fcf75cac1d310e6b6c8bbb3200356"
+            }
+          },
+          "mutants": 2,
+          "first_case": "test_unique_normalized_prefix",
+          "first_case_detected": 0,
+          "best_single_case_in_hindsight": "test_exact_value_beats_prefix",
+          "best_single_case_detected": 1,
+          "full_suite_detected": 2
+        },
+        {
+          "id": "envvar-delimiter",
+          "variation": "On a custom literal delimiter, preserve empty fields.",
+          "feature_cases": 4,
+          "harbor": {
+            "nop": {
+              "reward": 0.0,
+              "upstream_passed": 2434,
+              "task_checksum": "4d30953beec1b100af38303d607edecb21b42c16cf735bb156aa63fa040c2769"
+            },
+            "oracle": {
+              "reward": 1.0,
+              "upstream_passed": 2434,
+              "task_checksum": "4d30953beec1b100af38303d607edecb21b42c16cf735bb156aa63fa040c2769"
+            }
+          },
+          "mutants": 2,
+          "first_case": "test_custom_separator_repeated",
+          "first_case_detected": 0,
+          "best_single_case_in_hindsight": "test_fixed_and_repeated_tuple_groups",
+          "best_single_case_detected": 1,
+          "full_suite_detected": 2
         }
-      }
+      ]
     },
     {
-      "id": "option-relationships",
-      "title": "Enforce relationships between options",
-      "variation": "Presence rule uses at_most_one",
-      "feature_cases": 4,
-      "local_mutants_caught": 2,
-      "detected_by_only_first_feature_case": 1,
-      "harbor_nop": {
-        "reward": 0.0,
-        "trial": "option-relationships__xqzJbqc",
-        "harbor_task_checksum": "bf355f46498323c31bb4953626c552677c13b4dbc118bc32a570f93c77542ec2",
-        "feature": {
-          "failed": 4,
-          "passed": 0,
-          "skipped": 0,
-          "total": 4
+      "status": "verified",
+      "seed": 5,
+      "archive_sha256": "ec43e7ecef374d90a1bd00f09adc3c376031e31a4a201c2838a8f43d39a272cb",
+      "baseline_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "harbor_version": "0.25.0",
+      "task_count": 5,
+      "harbor_trials": 10,
+      "upstream_failures": 0,
+      "feature_cases": 18,
+      "mutants": 10,
+      "first_case_detected": 4,
+      "best_single_case_detected": 7,
+      "full_suite_detected": 10,
+      "families": [
+        {
+          "id": "grouped-option-help",
+          "variation": "Custom sections use order of first visible declaration",
+          "feature_cases": 3,
+          "harbor": {
+            "nop": {
+              "reward": 0.0,
+              "upstream_passed": 2434,
+              "task_checksum": "90b259693d2c6242603979c7d1e65209df7374be937fffbac511d10e5ea4cecb"
+            },
+            "oracle": {
+              "reward": 1.0,
+              "upstream_passed": 2434,
+              "task_checksum": "90b259693d2c6242603979c7d1e65209df7374be937fffbac511d10e5ea4cecb"
+            }
+          },
+          "mutants": 2,
+          "first_case": "test_group_order",
+          "first_case_detected": 2,
+          "best_single_case_in_hindsight": "test_group_order",
+          "best_single_case_detected": 2,
+          "full_suite_detected": 2
         },
-        "upstream": {
-          "failed": 0,
-          "passed": 2434,
-          "skipped": 25,
-          "total": 2459
-        }
-      },
-      "harbor_oracle": {
-        "reward": 1.0,
-        "trial": "option-relationships__aTkAXYw",
-        "harbor_task_checksum": "bf355f46498323c31bb4953626c552677c13b4dbc118bc32a570f93c77542ec2",
-        "feature": {
-          "failed": 0,
-          "passed": 4,
-          "skipped": 0,
-          "total": 4
+        {
+          "id": "option-relationships",
+          "variation": "Presence rule uses all_or_none",
+          "feature_cases": 4,
+          "harbor": {
+            "nop": {
+              "reward": 0.0,
+              "upstream_passed": 2434,
+              "task_checksum": "bd1690859193b2aeb65f33657da2d8aebb543aee3b8d97800baacd494451d57c"
+            },
+            "oracle": {
+              "reward": 1.0,
+              "upstream_passed": 2434,
+              "task_checksum": "bd1690859193b2aeb65f33657da2d8aebb543aee3b8d97800baacd494451d57c"
+            }
+          },
+          "mutants": 2,
+          "first_case": "test_relationship_rejects_selected_values",
+          "first_case_detected": 1,
+          "best_single_case_in_hindsight": "test_relationship_honors_sources",
+          "best_single_case_detected": 2,
+          "full_suite_detected": 2
         },
-        "upstream": {
-          "failed": 0,
-          "passed": 2434,
-          "skipped": 25,
-          "total": 2459
-        }
-      }
-    },
-    {
-      "id": "command-aliases",
-      "title": "Register first-class command aliases",
-      "variation": "Visible aliases in help and completion",
-      "feature_cases": 3,
-      "local_mutants_caught": 2,
-      "detected_by_only_first_feature_case": 1,
-      "harbor_nop": {
-        "reward": 0.0,
-        "trial": "command-aliases__TCu5T5z",
-        "harbor_task_checksum": "988635c06b6673cf16ca3e35eca4ff117131ec7cf878ef373cca57b5328e0432",
-        "feature": {
-          "failed": 3,
-          "passed": 0,
-          "skipped": 0,
-          "total": 3
+        {
+          "id": "command-aliases",
+          "variation": "Invocation-only aliases",
+          "feature_cases": 3,
+          "harbor": {
+            "nop": {
+              "reward": 0.0,
+              "upstream_passed": 2434,
+              "task_checksum": "95a76657cf62abf88dbe7c22b9818dd9edf51dcfda59ffc6b8a3992dae0ae52a"
+            },
+            "oracle": {
+              "reward": 1.0,
+              "upstream_passed": 2434,
+              "task_checksum": "95a76657cf62abf88dbe7c22b9818dd9edf51dcfda59ffc6b8a3992dae0ae52a"
+            }
+          },
+          "mutants": 2,
+          "first_case": "test_alias_uses_registration_context",
+          "first_case_detected": 1,
+          "best_single_case_in_hindsight": "test_alias_uses_registration_context",
+          "best_single_case_detected": 1,
+          "full_suite_detected": 2
         },
-        "upstream": {
-          "failed": 0,
-          "passed": 2434,
-          "skipped": 25,
-          "total": 2459
-        }
-      },
-      "harbor_oracle": {
-        "reward": 1.0,
-        "trial": "command-aliases__rjYFUfb",
-        "harbor_task_checksum": "988635c06b6673cf16ca3e35eca4ff117131ec7cf878ef373cca57b5328e0432",
-        "feature": {
-          "failed": 0,
-          "passed": 3,
-          "skipped": 0,
-          "total": 3
+        {
+          "id": "choice-prefix",
+          "variation": "Accept prefixes of at least 3 normalized characters by default.",
+          "feature_cases": 4,
+          "harbor": {
+            "nop": {
+              "reward": 0.0,
+              "upstream_passed": 2434,
+              "task_checksum": "25e9bb4b4392f3cc70ec9f793abba2ab771d38ee62acd334d9687e42469f1c2a"
+            },
+            "oracle": {
+              "reward": 1.0,
+              "upstream_passed": 2434,
+              "task_checksum": "25e9bb4b4392f3cc70ec9f793abba2ab771d38ee62acd334d9687e42469f1c2a"
+            }
+          },
+          "mutants": 2,
+          "first_case": "test_unique_normalized_prefix",
+          "first_case_detected": 0,
+          "best_single_case_in_hindsight": "test_exact_value_beats_prefix",
+          "best_single_case_detected": 1,
+          "full_suite_detected": 2
         },
-        "upstream": {
-          "failed": 0,
-          "passed": 2434,
-          "skipped": 25,
-          "total": 2459
+        {
+          "id": "envvar-delimiter",
+          "variation": "On a custom literal delimiter, discard empty fields.",
+          "feature_cases": 4,
+          "harbor": {
+            "nop": {
+              "reward": 0.0,
+              "upstream_passed": 2434,
+              "task_checksum": "1ee8bf4b85636cfc59104bcce0c0fbe8c61dde47335549b591c97734fb349b9a"
+            },
+            "oracle": {
+              "reward": 1.0,
+              "upstream_passed": 2434,
+              "task_checksum": "1ee8bf4b85636cfc59104bcce0c0fbe8c61dde47335549b591c97734fb349b9a"
+            }
+          },
+          "mutants": 2,
+          "first_case": "test_custom_separator_repeated",
+          "first_case_detected": 0,
+          "best_single_case_in_hindsight": "test_fixed_and_repeated_tuple_groups",
+          "best_single_case_detected": 1,
+          "full_suite_detected": 2
         }
-      }
-    },
-    {
-      "id": "choice-prefix",
-      "title": "Unique choice abbreviations",
-      "variation": "Accept prefixes of at least 2 normalized characters by default.",
-      "feature_cases": 4,
-      "local_mutants_caught": 2,
-      "detected_by_only_first_feature_case": 0,
-      "harbor_nop": {
-        "reward": 0.0,
-        "trial": "choice-prefix__P7osk9C",
-        "harbor_task_checksum": "37e53c51a9d92c6a7272d3c35ab6cd842de97bf3bb8142ec122d76a8db6406a6",
-        "feature": {
-          "failed": 4,
-          "passed": 0,
-          "skipped": 0,
-          "total": 4
-        },
-        "upstream": {
-          "failed": 0,
-          "passed": 2434,
-          "skipped": 25,
-          "total": 2459
-        }
-      },
-      "harbor_oracle": {
-        "reward": 1.0,
-        "trial": "choice-prefix__LJxrLGy",
-        "harbor_task_checksum": "37e53c51a9d92c6a7272d3c35ab6cd842de97bf3bb8142ec122d76a8db6406a6",
-        "feature": {
-          "failed": 0,
-          "passed": 4,
-          "skipped": 0,
-          "total": 4
-        },
-        "upstream": {
-          "failed": 0,
-          "passed": 2434,
-          "skipped": 25,
-          "total": 2459
-        }
-      }
-    },
-    {
-      "id": "envvar-delimiter",
-      "title": "Per-option environment delimiters",
-      "variation": "On a custom literal delimiter, preserve empty fields.",
-      "feature_cases": 4,
-      "local_mutants_caught": 2,
-      "detected_by_only_first_feature_case": 0,
-      "harbor_nop": {
-        "reward": 0.0,
-        "trial": "envvar-delimiter__VYSPuHL",
-        "harbor_task_checksum": "f70d05a911bdce79a16037cc9755707cf96fac90355aecfdb5f7b62068bae0c8",
-        "feature": {
-          "failed": 4,
-          "passed": 0,
-          "skipped": 0,
-          "total": 4
-        },
-        "upstream": {
-          "failed": 0,
-          "passed": 2434,
-          "skipped": 25,
-          "total": 2459
-        }
-      },
-      "harbor_oracle": {
-        "reward": 1.0,
-        "trial": "envvar-delimiter__LmEEbSi",
-        "harbor_task_checksum": "f70d05a911bdce79a16037cc9755707cf96fac90355aecfdb5f7b62068bae0c8",
-        "feature": {
-          "failed": 0,
-          "passed": 4,
-          "skipped": 0,
-          "total": 4
-        },
-        "upstream": {
-          "failed": 0,
-          "passed": 2434,
-          "skipped": 25,
-          "total": 2459
-        }
-      }
+      ]
     }
-  ]
+  ],
+  "independent_choice_candidate": "blind-choice.json",
+  "browser_evidence": {
+    "release_workflow_harbor": "browser-checks.json",
+    "hardened_workbench_local": "current-browser-checks.json"
+  },
+  "extracted_primary_choice_replay": {
+    "runner": "Harbor 0.25.0 in Docker",
+    "trial": "choice-prefix__FwUphaq",
+    "task_checksum": "754926647b76550896bb55a78aeab628d47fcf75cac1d310e6b6c8bbb3200356",
+    "native_reward": 1.0,
+    "verifier_result": {
+      "errors": [],
+      "feature": {
+        "failed": 0,
+        "passed": 4,
+        "skipped": 0,
+        "total": 4
+      },
+      "feature_cases": {
+        "test_ambiguous_prefix_lists_matches": "passed",
+        "test_exact_value_beats_prefix": "passed",
+        "test_minimum_prefix_and_opt_out": "passed",
+        "test_unique_normalized_prefix": "passed"
+      },
+      "pytest_exit": 0,
+      "regression": {
+        "failed": 0,
+        "passed": 2434,
+        "skipped": 25,
+        "total": 2459
+      },
+      "regression_manifest": {
+        "tests/test_options.py::test_case_insensitive_choice": "passed",
+        "tests/test_options.py::test_case_insensitive_choice_returned_exactly": "passed",
+        "tests/test_options.py::test_missing_choice": "passed",
+        "tests/test_options.py::test_option_help_preserve_paragraphs": "passed"
+      },
+      "reward": 1.0
+    }
+  }
 }

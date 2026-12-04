@@ -22,3 +22,12 @@ The shipped browser-triggered Harbor run is seed 42, run `eab4b208680f`. See the
 - Early Linux trials caught 24 upstream pager failures in the slim image. Installing Debian’s `less` resolved them. All ten release trials passed the upstream suite.
 - The first successful workbench run showed a mismatch between task status codes and display labels, and its download included pytest bytecode. The workbench now labels verified results correctly. Validation disables bytecode and checks package file digests before export. The full browser and Docker journey was rerun.
 - Test counts apply to the tested release, default upstream suite and authored cases. No external coding-agent performance was measured.
+
+## Submission hardening on Dec 4
+
+- `npm test` passed six tests. The new portability cases verify reproducible patches under non-default Git settings, rejection of hidden untracked files, and a pristine upstream verifier even when the candidate changes its local tests and pytest configuration.
+- `python3 -m taskfoundry build --harbor --seed 42 --out .agent-run/final-harbor-seed-42` and the matching seed 5 run both exited 0. Each seed ran five Harbor NOP and five Oracle trials. NOP rewards were all 0.0, Oracle rewards were all 1.0, and 18 feature checks flipped fail-to-pass for each seed. Each of the 20 container trials recorded 2,434 upstream passes and no failures.
+- `python3 scripts/audit_batch.py` passed against both final published batch ZIPs. It checked all 100 task-file hashes, all published Harbor trial values and regression manifests, and mutation outcomes. In each batch the first case per task caught 4/10, the best one case per task selected with hindsight caught 7/10, and the full suites caught 10/10. Seven separately altered scratch archives were rejected by the auditor.
+- Extracted seed 42's Choice package and replayed it directly in Harbor. It earned 1.0 and produced the same package checksum as its primary Oracle trial. The independent source-only candidate also earned 1.0 with all four withheld cases and 2,434 upstream passes in Docker.
+- Both revised PowerPoints were rendered and validated. The updated slides report the alternate-seed reproduction, the post-hoc mutation comparison, and the one-task pilot.
+- Reran the updated workbench with seed 5 in Chromium. The current server completed its local suite, displayed the checks and verifier logs, and provided working task and batch downloads at desktop and mobile sizes. The full native Harbor evidence remains in the two release archives.

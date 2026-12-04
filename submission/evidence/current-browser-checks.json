@@ -1,0 +1,19 @@
+{
+  "chromium": "145.0.7632.6",
+  "run_id": "77dacb5b82fd",
+  "checks": [
+    "invalid seed rejected",
+    "cross-origin request rejected",
+    "real build POST accepted",
+    "overlapping run rejected",
+    "run resumed after refresh",
+    "five task rows, requirements inspectable",
+    "keyboard moves across evidence tabs",
+    "verifier log rendered",
+    "real single and batch download archives opened successfully",
+    "mobile viewport has no horizontal page overflow",
+    "no uncaught browser errors"
+  ],
+  "mode": "local",
+  "seed": 5
+}

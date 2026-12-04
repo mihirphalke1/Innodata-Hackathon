@@ -1,10 +1,11 @@
 # Build state
 
 - Status: READY for local handoff
-- Mode: Full lifecycle, within the 48-hour development budget
+- Mode: Full lifecycle, submission hardening completed
 - Selected idea: TaskFoundry, Innodata Coding Task Factory for Click
 - Baseline: Click 8.5.1 at cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
-- Verified release run: Seed 42, workbench run eab4b208680f, Harbor 0.25.0 and Docker. Five NOP rewards 0.0 and five Oracle rewards 1.0. 18 paired feature checks, 2,434 upstream passes per Linux trial, zero regressions, and ten caught local semantic mutations.
-- Additional checks: Seed 5 altered all five policies and passed the local matrix. Final browser run passed refresh, inspection, keyboard, mobile and download checks. Archive hashes match the generated task manifests.
-- Deliverables: Runnable CLI and workbench, five package archive, evidence and screenshots, organizer PowerPoint, five-slide pitch, technical explanation, walkthrough, script, references and checklist. See submission/README.md.
-- Remaining external handoff: Confirm registered roster and portal details. Cover review brackets await the entrant’s name and team information. Portal upload and entry submission require user authorization.
+- Release samples: Seed 42 is the primary five-task batch. Seed 5 changes one policy in every family. Both pass the complete Harbor 0.25.0 matrix.
+- Evidence: 20 native Harbor trials across both batches. Every NOP earns 0.0, every Oracle earns 1.0, and each Linux trial records 2,434 upstream passes and zero failures. In each batch the full suite catches ten mutations and the best single existing test per task would catch seven in hindsight.
+- Independent replay: The extracted Choice package and a separate Codex candidate each earn 1.0 in Docker. The separate candidate had the clean checkout and requirements for one pilot task.
+- Deliverables: Self-contained local submission ZIP, two sample archives, audit and replay commands, verified workbench, cover deck, five-slide pitch, technical explanation, walkthrough and ready-to-paste entry text.
+- Remaining external handoff: Exact registered team and leader fields, portal cutoff and upload format. Portal upload and entry submission require user authorization.

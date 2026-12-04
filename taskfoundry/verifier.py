@@ -1,9 +1,14 @@
 """Standalone pytest verifier copied into generated Harbor packages."""
 
 import argparse
+import io
 import json
 import os
+import re
+import subprocess
 import sys
+import tarfile
+import tempfile
 from pathlib import Path
 
 FEATURE_FILE = "test_taskfoundry_feature.py"
@@ -69,8 +74,8 @@ def load_manifest(path):
     return items
 
 
-def run(repo, tests):
-    os.chdir(repo)
+def run(repo, tests, regression_root):
+    os.chdir(regression_root)
     os.environ.pop("PYTEST_ADDOPTS", None)
     os.environ.pop("PYTEST_PLUGINS", None)
     os.environ["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
@@ -92,8 +97,8 @@ def run(repo, tests):
     results = Results(feature_file)
     exit_code = int(pytest.main([
         "-q", "-p", "no:cacheprovider", "--tb=short",
-        "-c", str(repo / "pyproject.toml"),
-        "--rootdir", str(repo), str(repo / "tests"), str(feature_file),
+        "-c", str(regression_root / "pyproject.toml"),
+        "--rootdir", str(regression_root), str(regression_root / "tests"), str(feature_file),
     ], plugins=[results]))
 
     if exit_code not in (0, 1):
@@ -126,17 +131,42 @@ def run(repo, tests):
     }
 
 
+def verify(repo, tests, baseline_commit):
+    if baseline_commit is None:
+        return run(repo, tests, repo)
+    if not re.fullmatch(r"[0-9a-f]{40}", baseline_commit):
+        raise ValueError("Expected the full pinned Git commit for the regression suite")
+    snapshot = subprocess.run(
+        ["git", "-C", str(repo), "archive", "--format=tar", baseline_commit, "--",
+         "pyproject.toml", "tests"],
+        capture_output=True, timeout=20, check=False,
+    )
+    if snapshot.returncode != 0:
+        raise ValueError("Could not load regression tests from the pinned Git commit")
+
+    original = Path.cwd()
+    with tempfile.TemporaryDirectory(prefix="taskfoundry-regressions-") as directory:
+        regression_root = Path(directory).resolve()
+        with tarfile.open(fileobj=io.BytesIO(snapshot.stdout), mode="r:") as archive:
+            archive.extractall(regression_root, filter="data")
+        try:
+            return run(repo, tests, regression_root)
+        finally:
+            os.chdir(original)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--repo", type=Path, required=True)
     parser.add_argument("--tests", type=Path, default=Path(__file__).resolve().parent)
+    parser.add_argument("--baseline-commit")
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--reward", type=Path)
     args = parser.parse_args()
     args.report.parent.mkdir(parents=True, exist_ok=True)
     try:
-        result = run(args.repo.resolve(), args.tests.resolve())
-    except (OSError, ValueError) as exc:
+        result = verify(args.repo.resolve(), args.tests.resolve(), args.baseline_commit)
+    except (OSError, ValueError, tarfile.TarError, subprocess.TimeoutExpired) as exc:
         result = {"reward": None, "errors": [str(exc)]}
     args.report.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     # Harbor captures test output and the verifier log directory.
