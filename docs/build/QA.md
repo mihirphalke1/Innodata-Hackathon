@@ -1,5 +1,24 @@
 # QA
 
+## Current release (Dec 4, final)
+
+All Harbor results below use the final verifier, which scores an unimportable candidate 0.0.
+
+| Check | Result |
+|---|---|
+| `python3 -m pytest -q tests` | Exit 0. 14 tests. The new tests cover every variant building distinct requirements, tests and code, seed coverage of all 384 batches, relationship rules disagreeing, env-file redaction, agent outcome classes, merged evaluation reports, and an unimportable candidate scoring 0.0 instead of an invalid result. |
+| `ruff check taskfoundry tests scripts/audit_batch.py scripts/verify_browser.py scripts/render_evidence.py scripts/record_walkthrough.py` and `node --check taskfoundry/static/app.js` | Exit 0. |
+| `python3 -m taskfoundry variation --out .agent-run/variation-v3` | Exit 0. 17/17 variants pass local NOP and Oracle, 34/34 mutants caught, 44/44 cross-policy pairs distinguished, every diagonal passes, and seeds 0–4095 cover all 384 batches. See [variation evidence](../../submission/evidence/variation.md). |
+| `python3 -m taskfoundry build --seed 42 --harbor --out .agent-run/v3-seed-42` | Exit 0. Five Harbor NOP 0.0 and five Oracle 1.0. 18 feature cases fail then pass. 2,434 upstream passes and zero failures per trial. 10/10 mutants. |
+| `python3 -m taskfoundry build --seed 25 --harbor --out .agent-run/v3-seed-25` | Exit 0. Same result. Seed 25 differs from seed 42 in all seven policy settings. |
+| `python3 scripts/audit_batch.py` on both published archives | Verified. 10 Harbor trials and 0 upstream failures each. Mutants: first case 4/10, best single case 7/10, full suite 10/10. |
+| Regenerate seed 42 with `generate` and compare | All five task ZIPs byte-identical. |
+| `python3 -m taskfoundry evaluate` with Gemini 3.5 Flash Lite and Gemini 3.1 Flash Lite on seed 42, merged with `merge-evaluations` | 10 scored trials. 3.5 Flash Lite solved 4/5 (mean 0.80; choice prefix passed 4/4 feature tests but broke one upstream test, reward 0). 3.1 Flash Lite solved 1/5 (mean 0.32; two partial, two broke the build). Three trials stopped by provider rate limits before running were rerun. No key values in evidence. See [agent evaluation](../../submission/evidence/agent-eval.md). |
+
+The task image now installs `tmux` so Harbor's Terminus-2 agent can drive the container. All Harbor results above were produced with that image.
+
+## Previous release (Dec 3–4)
+
 The shipped browser-triggered Harbor run is seed 42, run `eab4b208680f`. See the [measured summary](../../submission/evidence/validation-summary.json), [browser checks](../../submission/evidence/browser-checks.json), and [task archive](../../submission/taskfoundry-seed-42.zip).
 
 | Check | Result |
@@ -21,7 +40,7 @@ The shipped browser-triggered Harbor run is seed 42, run `eab4b208680f`. See the
 - Initial Harbor preparation exposed a pytest issue with feature tests staged outside its collection root. The verifier now uses collected file paths, explicitly loads Click’s upstream pytest configuration, and regression-tests real feature failure and setup failure separately.
 - Early Linux trials caught 24 upstream pager failures in the slim image. Installing Debian’s `less` resolved them. All ten release trials passed the upstream suite.
 - The first successful workbench run showed a mismatch between task status codes and display labels, and its download included pytest bytecode. The workbench now labels verified results correctly. Validation disables bytecode and checks package file digests before export. The full browser and Docker journey was rerun.
-- Test counts apply to the tested release, default upstream suite and authored cases. No external coding-agent performance was measured.
+- Test counts apply to the tested release, default upstream suite and authored cases. Agent results are one attempt per task with two free-tier models; they show solvability and separation, not a leaderboard.
 
 ## Submission hardening on Dec 4
 

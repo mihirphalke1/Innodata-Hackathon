@@ -1,312 +1,283 @@
 {
-  "primary_seed": 42,
   "baseline_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
-  "harbor_version": "0.25.0",
-  "different_families_between_seeds": 5,
   "batches": [
     {
-      "status": "verified",
-      "seed": 42,
-      "archive_sha256": "5cf1d88fba1d900083508dadeb5af017e8917ca7473b821ab0b676d7f7442001",
+      "archive_sha256": "226128ae49c378a2a59677aa74c166c4f0f11b3c6095f477da3e796275994b6d",
       "baseline_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
-      "harbor_version": "0.25.0",
-      "task_count": 5,
-      "harbor_trials": 10,
-      "upstream_failures": 0,
-      "feature_cases": 18,
-      "mutants": 10,
-      "first_case_detected": 4,
       "best_single_case_detected": 7,
-      "full_suite_detected": 10,
       "families": [
         {
-          "id": "grouped-option-help",
-          "variation": "Custom sections use alphabetical heading order",
+          "best_single_case_detected": 2,
+          "best_single_case_in_hindsight": "test_group_order",
           "feature_cases": 3,
-          "harbor": {
-            "nop": {
-              "reward": 0.0,
-              "upstream_passed": 2434,
-              "task_checksum": "d3fdbc28e7ea5a70ebff7e9bc37a6637cf9a6b0e1d7be362120036a18d819c66"
-            },
-            "oracle": {
-              "reward": 1.0,
-              "upstream_passed": 2434,
-              "task_checksum": "d3fdbc28e7ea5a70ebff7e9bc37a6637cf9a6b0e1d7be362120036a18d819c66"
-            }
-          },
-          "mutants": 2,
           "first_case": "test_group_order",
           "first_case_detected": 2,
-          "best_single_case_in_hindsight": "test_group_order",
-          "best_single_case_detected": 2,
-          "full_suite_detected": 2
-        },
-        {
-          "id": "option-relationships",
-          "variation": "Presence rule uses at_most_one",
-          "feature_cases": 4,
+          "full_suite_detected": 2,
           "harbor": {
             "nop": {
               "reward": 0.0,
-              "upstream_passed": 2434,
-              "task_checksum": "464826e63a711c2a5a61c4ffb81ff75f033afd0e92fc7f579a5b757cd0bace8e"
+              "task_checksum": "9b7423b16d213a70ffdc297db267704c96b23f885b0a29f05c6903525dd52ac1",
+              "upstream_passed": 2434
             },
             "oracle": {
               "reward": 1.0,
-              "upstream_passed": 2434,
-              "task_checksum": "464826e63a711c2a5a61c4ffb81ff75f033afd0e92fc7f579a5b757cd0bace8e"
+              "task_checksum": "9b7423b16d213a70ffdc297db267704c96b23f885b0a29f05c6903525dd52ac1",
+              "upstream_passed": 2434
             }
           },
+          "id": "grouped-option-help",
           "mutants": 2,
+          "variation": "Custom sections use alphabetical heading order; the default Options section comes first"
+        },
+        {
+          "best_single_case_detected": 2,
+          "best_single_case_in_hindsight": "test_relationship_honors_sources",
+          "feature_cases": 4,
           "first_case": "test_relationship_rejects_selected_values",
           "first_case_detected": 1,
-          "best_single_case_in_hindsight": "test_relationship_honors_sources",
-          "best_single_case_detected": 2,
-          "full_suite_detected": 2
-        },
-        {
-          "id": "command-aliases",
-          "variation": "Visible aliases in help and completion",
-          "feature_cases": 3,
+          "full_suite_detected": 2,
           "harbor": {
             "nop": {
               "reward": 0.0,
-              "upstream_passed": 2434,
-              "task_checksum": "e8a8c367c302bf023fbaebb3cad875bb60d3393d20a9f6df02d4f99b77b1a2dc"
+              "task_checksum": "4ce81e54a5d4f59c085c9c754e698366a8c5890883ab47ce95ae593db6916daa",
+              "upstream_passed": 2434
             },
             "oracle": {
               "reward": 1.0,
-              "upstream_passed": 2434,
-              "task_checksum": "e8a8c367c302bf023fbaebb3cad875bb60d3393d20a9f6df02d4f99b77b1a2dc"
+              "task_checksum": "4ce81e54a5d4f59c085c9c754e698366a8c5890883ab47ce95ae593db6916daa",
+              "upstream_passed": 2434
             }
           },
+          "id": "option-relationships",
           "mutants": 2,
+          "variation": "Presence rule uses at_most_one"
+        },
+        {
+          "best_single_case_detected": 1,
+          "best_single_case_in_hindsight": "test_alias_uses_registration_context",
+          "feature_cases": 3,
           "first_case": "test_alias_uses_registration_context",
           "first_case_detected": 1,
-          "best_single_case_in_hindsight": "test_alias_uses_registration_context",
-          "best_single_case_detected": 1,
-          "full_suite_detected": 2
-        },
-        {
-          "id": "choice-prefix",
-          "variation": "Accept prefixes of at least 2 normalized characters by default.",
-          "feature_cases": 4,
+          "full_suite_detected": 2,
           "harbor": {
             "nop": {
               "reward": 0.0,
-              "upstream_passed": 2434,
-              "task_checksum": "754926647b76550896bb55a78aeab628d47fcf75cac1d310e6b6c8bbb3200356"
+              "task_checksum": "266e732dfb213c2ad9ec68a23050b71a5d0c154da7a8d5b043de4ee08de4c69b",
+              "upstream_passed": 2434
             },
             "oracle": {
               "reward": 1.0,
-              "upstream_passed": 2434,
-              "task_checksum": "754926647b76550896bb55a78aeab628d47fcf75cac1d310e6b6c8bbb3200356"
+              "task_checksum": "266e732dfb213c2ad9ec68a23050b71a5d0c154da7a8d5b043de4ee08de4c69b",
+              "upstream_passed": 2434
             }
           },
+          "id": "command-aliases",
           "mutants": 2,
+          "variation": "Visible aliases in help and completion"
+        },
+        {
+          "best_single_case_detected": 1,
+          "best_single_case_in_hindsight": "test_exact_value_beats_prefix",
+          "feature_cases": 4,
           "first_case": "test_unique_normalized_prefix",
           "first_case_detected": 0,
-          "best_single_case_in_hindsight": "test_exact_value_beats_prefix",
-          "best_single_case_detected": 1,
-          "full_suite_detected": 2
-        },
-        {
-          "id": "envvar-delimiter",
-          "variation": "On a custom literal delimiter, preserve empty fields.",
-          "feature_cases": 4,
+          "full_suite_detected": 2,
           "harbor": {
             "nop": {
               "reward": 0.0,
-              "upstream_passed": 2434,
-              "task_checksum": "4d30953beec1b100af38303d607edecb21b42c16cf735bb156aa63fa040c2769"
+              "task_checksum": "262f36bcdbd5e8ca9ea36141fcec7b2eb4042cbe2162cbb2eec093e378fadcf5",
+              "upstream_passed": 2434
             },
             "oracle": {
               "reward": 1.0,
-              "upstream_passed": 2434,
-              "task_checksum": "4d30953beec1b100af38303d607edecb21b42c16cf735bb156aa63fa040c2769"
+              "task_checksum": "262f36bcdbd5e8ca9ea36141fcec7b2eb4042cbe2162cbb2eec093e378fadcf5",
+              "upstream_passed": 2434
             }
           },
+          "id": "choice-prefix",
           "mutants": 2,
+          "variation": "Accept prefixes of at least 4 normalized characters by default."
+        },
+        {
+          "best_single_case_detected": 1,
+          "best_single_case_in_hindsight": "test_fixed_and_repeated_tuple_groups",
+          "feature_cases": 4,
           "first_case": "test_custom_separator_repeated",
           "first_case_detected": 0,
-          "best_single_case_in_hindsight": "test_fixed_and_repeated_tuple_groups",
-          "best_single_case_detected": 1,
-          "full_suite_detected": 2
+          "full_suite_detected": 2,
+          "harbor": {
+            "nop": {
+              "reward": 0.0,
+              "task_checksum": "6d4cbe3624121ee52e7a94c23be20f2de4062fcc75df6e5fc8e471252ebd5695",
+              "upstream_passed": 2434
+            },
+            "oracle": {
+              "reward": 1.0,
+              "task_checksum": "6d4cbe3624121ee52e7a94c23be20f2de4062fcc75df6e5fc8e471252ebd5695",
+              "upstream_passed": 2434
+            }
+          },
+          "id": "envvar-delimiter",
+          "mutants": 2,
+          "variation": "On a custom literal delimiter, keep field whitespace and preserve empty fields."
         }
-      ]
+      ],
+      "feature_cases": 18,
+      "first_case_detected": 4,
+      "full_suite_detected": 10,
+      "harbor_trials": 10,
+      "harbor_version": "0.25.0",
+      "mutants": 10,
+      "seed": 42,
+      "status": "verified",
+      "task_count": 5,
+      "upstream_failures": 0
     },
     {
-      "status": "verified",
-      "seed": 5,
-      "archive_sha256": "ec43e7ecef374d90a1bd00f09adc3c376031e31a4a201c2838a8f43d39a272cb",
+      "archive_sha256": "c6c300a7bcdc4f738346ea0252dd3e695255b4fb552be56c3a0f62458b765146",
       "baseline_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
-      "harbor_version": "0.25.0",
-      "task_count": 5,
-      "harbor_trials": 10,
-      "upstream_failures": 0,
-      "feature_cases": 18,
-      "mutants": 10,
-      "first_case_detected": 4,
       "best_single_case_detected": 7,
-      "full_suite_detected": 10,
       "families": [
         {
-          "id": "grouped-option-help",
-          "variation": "Custom sections use order of first visible declaration",
+          "best_single_case_detected": 2,
+          "best_single_case_in_hindsight": "test_group_order",
           "feature_cases": 3,
-          "harbor": {
-            "nop": {
-              "reward": 0.0,
-              "upstream_passed": 2434,
-              "task_checksum": "90b259693d2c6242603979c7d1e65209df7374be937fffbac511d10e5ea4cecb"
-            },
-            "oracle": {
-              "reward": 1.0,
-              "upstream_passed": 2434,
-              "task_checksum": "90b259693d2c6242603979c7d1e65209df7374be937fffbac511d10e5ea4cecb"
-            }
-          },
-          "mutants": 2,
           "first_case": "test_group_order",
           "first_case_detected": 2,
-          "best_single_case_in_hindsight": "test_group_order",
-          "best_single_case_detected": 2,
-          "full_suite_detected": 2
-        },
-        {
-          "id": "option-relationships",
-          "variation": "Presence rule uses all_or_none",
-          "feature_cases": 4,
+          "full_suite_detected": 2,
           "harbor": {
             "nop": {
               "reward": 0.0,
-              "upstream_passed": 2434,
-              "task_checksum": "bd1690859193b2aeb65f33657da2d8aebb543aee3b8d97800baacd494451d57c"
+              "task_checksum": "17ab0218a2e511d52f9470d6ee1fec3f286d7b75908d02672ad5c400ef1e373e",
+              "upstream_passed": 2434
             },
             "oracle": {
               "reward": 1.0,
-              "upstream_passed": 2434,
-              "task_checksum": "bd1690859193b2aeb65f33657da2d8aebb543aee3b8d97800baacd494451d57c"
+              "task_checksum": "17ab0218a2e511d52f9470d6ee1fec3f286d7b75908d02672ad5c400ef1e373e",
+              "upstream_passed": 2434
             }
           },
+          "id": "grouped-option-help",
           "mutants": 2,
+          "variation": "Custom sections use order of first visible declaration; the default Options section comes last"
+        },
+        {
+          "best_single_case_detected": 2,
+          "best_single_case_in_hindsight": "test_relationship_honors_sources",
+          "feature_cases": 4,
           "first_case": "test_relationship_rejects_selected_values",
           "first_case_detected": 1,
-          "best_single_case_in_hindsight": "test_relationship_honors_sources",
-          "best_single_case_detected": 2,
-          "full_suite_detected": 2
-        },
-        {
-          "id": "command-aliases",
-          "variation": "Invocation-only aliases",
-          "feature_cases": 3,
+          "full_suite_detected": 2,
           "harbor": {
             "nop": {
               "reward": 0.0,
-              "upstream_passed": 2434,
-              "task_checksum": "95a76657cf62abf88dbe7c22b9818dd9edf51dcfda59ffc6b8a3992dae0ae52a"
+              "task_checksum": "5b1056224d6be28ccec638305889a3e9eca4fe59464c223d07571f6a0305223c",
+              "upstream_passed": 2434
             },
             "oracle": {
               "reward": 1.0,
-              "upstream_passed": 2434,
-              "task_checksum": "95a76657cf62abf88dbe7c22b9818dd9edf51dcfda59ffc6b8a3992dae0ae52a"
+              "task_checksum": "5b1056224d6be28ccec638305889a3e9eca4fe59464c223d07571f6a0305223c",
+              "upstream_passed": 2434
             }
           },
+          "id": "option-relationships",
           "mutants": 2,
+          "variation": "Presence rule uses all_or_none"
+        },
+        {
+          "best_single_case_detected": 1,
+          "best_single_case_in_hindsight": "test_alias_uses_registration_context",
+          "feature_cases": 3,
           "first_case": "test_alias_uses_registration_context",
           "first_case_detected": 1,
-          "best_single_case_in_hindsight": "test_alias_uses_registration_context",
-          "best_single_case_detected": 1,
-          "full_suite_detected": 2
-        },
-        {
-          "id": "choice-prefix",
-          "variation": "Accept prefixes of at least 3 normalized characters by default.",
-          "feature_cases": 4,
+          "full_suite_detected": 2,
           "harbor": {
             "nop": {
               "reward": 0.0,
-              "upstream_passed": 2434,
-              "task_checksum": "25e9bb4b4392f3cc70ec9f793abba2ab771d38ee62acd334d9687e42469f1c2a"
+              "task_checksum": "bb3270cd4690d86904366420eeee856bb6071d9d4c0213640e6d724a397e71d9",
+              "upstream_passed": 2434
             },
             "oracle": {
               "reward": 1.0,
-              "upstream_passed": 2434,
-              "task_checksum": "25e9bb4b4392f3cc70ec9f793abba2ab771d38ee62acd334d9687e42469f1c2a"
+              "task_checksum": "bb3270cd4690d86904366420eeee856bb6071d9d4c0213640e6d724a397e71d9",
+              "upstream_passed": 2434
             }
           },
+          "id": "command-aliases",
           "mutants": 2,
+          "variation": "Invocation-only aliases"
+        },
+        {
+          "best_single_case_detected": 1,
+          "best_single_case_in_hindsight": "test_exact_value_beats_prefix",
+          "feature_cases": 4,
           "first_case": "test_unique_normalized_prefix",
           "first_case_detected": 0,
-          "best_single_case_in_hindsight": "test_exact_value_beats_prefix",
-          "best_single_case_detected": 1,
-          "full_suite_detected": 2
-        },
-        {
-          "id": "envvar-delimiter",
-          "variation": "On a custom literal delimiter, discard empty fields.",
-          "feature_cases": 4,
+          "full_suite_detected": 2,
           "harbor": {
             "nop": {
               "reward": 0.0,
-              "upstream_passed": 2434,
-              "task_checksum": "1ee8bf4b85636cfc59104bcce0c0fbe8c61dde47335549b591c97734fb349b9a"
+              "task_checksum": "ed419be18b153053eb7bb6127543ae2438c837c44c356d83015e219092b9c525",
+              "upstream_passed": 2434
             },
             "oracle": {
               "reward": 1.0,
-              "upstream_passed": 2434,
-              "task_checksum": "1ee8bf4b85636cfc59104bcce0c0fbe8c61dde47335549b591c97734fb349b9a"
+              "task_checksum": "ed419be18b153053eb7bb6127543ae2438c837c44c356d83015e219092b9c525",
+              "upstream_passed": 2434
             }
           },
+          "id": "choice-prefix",
           "mutants": 2,
+          "variation": "Accept prefixes of at least 3 normalized characters by default."
+        },
+        {
+          "best_single_case_detected": 1,
+          "best_single_case_in_hindsight": "test_fixed_and_repeated_tuple_groups",
+          "feature_cases": 4,
           "first_case": "test_custom_separator_repeated",
           "first_case_detected": 0,
-          "best_single_case_in_hindsight": "test_fixed_and_repeated_tuple_groups",
-          "best_single_case_detected": 1,
-          "full_suite_detected": 2
+          "full_suite_detected": 2,
+          "harbor": {
+            "nop": {
+              "reward": 0.0,
+              "task_checksum": "a3d8de31a4eb2f02cc09031aa4e148151924e19b9c9a3eaee33fb1803035c7b8",
+              "upstream_passed": 2434
+            },
+            "oracle": {
+              "reward": 1.0,
+              "task_checksum": "a3d8de31a4eb2f02cc09031aa4e148151924e19b9c9a3eaee33fb1803035c7b8",
+              "upstream_passed": 2434
+            }
+          },
+          "id": "envvar-delimiter",
+          "mutants": 2,
+          "variation": "On a custom literal delimiter, strip field whitespace and discard empty fields."
         }
-      ]
+      ],
+      "feature_cases": 18,
+      "first_case_detected": 4,
+      "full_suite_detected": 10,
+      "harbor_trials": 10,
+      "harbor_version": "0.25.0",
+      "mutants": 10,
+      "seed": 25,
+      "status": "verified",
+      "task_count": 5,
+      "upstream_failures": 0
     }
   ],
-  "independent_choice_candidate": "blind-choice.json",
-  "browser_evidence": {
-    "release_workflow_harbor": "browser-checks.json",
-    "hardened_workbench_local": "current-browser-checks.json"
+  "different_families_between_seeds": 5,
+  "different_policy_settings_between_seeds": 7,
+  "harbor_version": "0.25.0",
+  "policy_space": {
+    "cross_policy_pairs": 44,
+    "cross_policy_pairs_distinguished": 44,
+    "mutants_caught": 34,
+    "mutants_total": 34,
+    "possible_batches": 384,
+    "variants": 17,
+    "variants_validated": 17
   },
-  "extracted_primary_choice_replay": {
-    "runner": "Harbor 0.25.0 in Docker",
-    "trial": "choice-prefix__FwUphaq",
-    "task_checksum": "754926647b76550896bb55a78aeab628d47fcf75cac1d310e6b6c8bbb3200356",
-    "native_reward": 1.0,
-    "verifier_result": {
-      "errors": [],
-      "feature": {
-        "failed": 0,
-        "passed": 4,
-        "skipped": 0,
-        "total": 4
-      },
-      "feature_cases": {
-        "test_ambiguous_prefix_lists_matches": "passed",
-        "test_exact_value_beats_prefix": "passed",
-        "test_minimum_prefix_and_opt_out": "passed",
-        "test_unique_normalized_prefix": "passed"
-      },
-      "pytest_exit": 0,
-      "regression": {
-        "failed": 0,
-        "passed": 2434,
-        "skipped": 25,
-        "total": 2459
-      },
-      "regression_manifest": {
-        "tests/test_options.py::test_case_insensitive_choice": "passed",
-        "tests/test_options.py::test_case_insensitive_choice_returned_exactly": "passed",
-        "tests/test_options.py::test_missing_choice": "passed",
-        "tests/test_options.py::test_option_help_preserve_paragraphs": "passed"
-      },
-      "reward": 1.0
-    }
-  }
+  "primary_seed": 42,
+  "second_seed": 25
 }

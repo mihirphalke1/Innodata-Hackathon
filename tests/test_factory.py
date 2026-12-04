@@ -144,3 +144,26 @@ def test_run_uses_pinned_regression_tests_and_config(tmp_path, monkeypatch):
     evidence.mkdir()
     report = run_check(checkout, tmp_path / "batch" / "tasks" / "choice-prefix", evidence, "nop")
     assert gate("nop", report)[0] == "passed", report
+
+
+def test_candidate_that_does_not_import_scores_zero_not_invalid(tmp_path):
+    repo = tmp_path / "candidate"
+    (repo / "src" / "click").mkdir(parents=True)
+    (repo / "src" / "click" / "__init__.py").write_text("def broken(:\n")
+    stage = tmp_path / "staged"
+    stage.mkdir()
+    (stage / "fail_to_pass.json").write_text(json.dumps([f"tests/{FEATURE_FILE}::test_new"]))
+    (stage / "pass_to_pass.json").write_text(json.dumps(["tests/test_original.py::test_existing"]))
+    (stage / FEATURE_FILE).write_text("def test_new():\n    assert True\n")
+    report, reward = tmp_path / "report.json", tmp_path / "reward.txt"
+    checked = subprocess.run(
+        [sys.executable, str(VERIFIER), "--repo", str(repo), "--tests", str(stage),
+         "--report", str(report), "--reward", str(reward)],
+        capture_output=True, check=False, text=True,
+    )
+    evidence = json.loads(report.read_text())
+    assert checked.returncode == 0, checked.stdout
+    assert evidence["reward"] == 0.0
+    assert evidence["feature_cases"] == {"test_new": "failed"}
+    assert "SyntaxError" in evidence["candidate_error"]
+    assert reward.read_text().strip() == "0.0"

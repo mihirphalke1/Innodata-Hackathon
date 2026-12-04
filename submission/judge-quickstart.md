@@ -1,21 +1,29 @@
 # Judge quickstart
 
-TaskFoundry generates five coding challenges and checks whether their tests catch incomplete solutions. Start with seed 42. Seed 5 changes a behavior policy in each of the five task families.
+TaskFoundry generates five coding challenges from Click and proves that their tests reject incomplete or almost-right solutions. Start with seed 42. Seed 25 picks a different behavior policy in every family.
 
-## Check the evidence in seconds
+## 1. Check the evidence in seconds
 
-From the project directory, run these commands with Python 3.12 or later. The archive auditor uses the standard library.
+From the project directory, run these commands with Python 3.12 or later. The archive auditor uses only the standard library.
 
 ```bash
 python3 scripts/audit_batch.py submission/taskfoundry-seed-42.zip
-python3 scripts/audit_batch.py submission/taskfoundry-seed-5.zip
+python3 scripts/audit_batch.py submission/taskfoundry-seed-25.zip
 ```
 
-Each audit checks the package layout, file hashes, full Click baseline commit, exact test cases, recorded Harbor rewards, upstream regressions and mutation outcomes. It also calculates what the test suite would have missed if each task kept only one of its feature tests.
+Each audit checks the package layout, file hashes, the full Click baseline commit, exact test cases, recorded Harbor rewards, upstream regressions and mutation outcomes. It also calculates what the test suite would miss if each task kept only one of its feature tests.
 
-## Replay the main batch in Docker
+## 2. See that the variation is behavioral
 
-Run the following from the extracted project folder with Python 3.12+, Docker and Docker Compose. The package contains its environment definition and fetches pinned public dependencies during the first build. Each trial runs offline. The replay uses the exported tasks directly.
+Open [variation evidence](evidence/variation.md). All 17 policy variants passed their NOP, Oracle and mutation gates. Each matrix row applies one variant's reference solution and runs every other variant's hidden tests against it. A nonzero count off the diagonal means the two tasks require different code. All 44 off-diagonal pairs are nonzero. To regenerate it (about 10 minutes, no Docker needed):
+
+```bash
+python3 -m taskfoundry variation --out review-variation
+```
+
+## 3. Replay the main batch in Docker
+
+Run these from the extracted project folder with Python 3.12+, Docker and Docker Compose. The first build fetches pinned public dependencies. Each trial then runs with networking disabled.
 
 ```bash
 python3 -m venv .venv
@@ -26,10 +34,20 @@ harbor run -p review-seed-42/tasks -a nop -k 1 -n 2 -o replay-42 --job-name nop 
 harbor run -p review-seed-42/tasks -a oracle -k 1 -n 2 -o replay-42 --job-name oracle -y
 ```
 
-Expect five NOP rewards of 0.0 and five Oracle rewards of 1.0. NOP runs the unmodified Click checkout. Its expected failures show that the new requirements are genuinely missing from the baseline. Oracle applies a reference patch. For a faster replay, replace `review-seed-42/tasks` with `review-seed-42/tasks/choice-prefix` in both commands.
+Expect five NOP rewards of 0.0 and five Oracle rewards of 1.0. NOP runs the unmodified Click checkout, so its failures show the requirements are genuinely missing. Oracle applies the reference patch. For a faster replay, replace `review-seed-42/tasks` with `review-seed-42/tasks/choice-prefix` in both commands.
 
-To regenerate rather than replay, follow [the project README](../README.md). Select seed 5 to see the opposite policies for heading order, option relationships, alias visibility, minimum prefix length and empty environment fields.
+To regenerate rather than replay, follow [the project README](../README.md). The same seed and baseline produce byte-identical task ZIPs.
 
-## Inspect the independent solve
+## 4. See how real agents do
 
-A fresh Codex agent received the Choice task instructions and the pinned checkout. Its first submitted implementation passed all four withheld feature tests and 2,433 pinned upstream tests on macOS. The [report](evidence/blind-choice.json) and [source-only patch](evidence/blind-choice-source.zip) let you inspect the candidate. The candidate also wrote its own tests separately. The scored run used the pinned upstream checks and TaskFoundry’s withheld feature cases. The source-only patch also earned 1.0 in a Docker-backed Harbor run with all four feature tests and 2,434 upstream tests passing. This is one solve of one task.
+[Agent evaluation](evidence/agent-eval.md) reports Harbor's Terminus-2 agent with real models on the seed 42 tasks, classed solved, partial, failed, broke-regressions or broke-build. Gemini 3.5 Flash Lite solved 4 of 5 (mean reward 0.80) and Gemini 3.1 Flash Lite solved 1 of 5 (0.32). The 3.5 Flash Lite choice-prefix attempt passed all four feature tests but broke an upstream Click test, so it scored 0. To rerun it with your own keys in an env file:
+
+```bash
+python3 -m taskfoundry evaluate --tasks review-seed-42/tasks --model gemini/gemini-3.5-flash-lite --env-file .env.eval --out review-eval
+```
+
+The task containers keep networking disabled during the agent run, because Terminus-2 calls the model from the host.
+
+## 5. Inspect the independent pilot solve
+
+A fresh Codex agent received the Choice task instructions and the pinned checkout. Its first implementation passed all four withheld feature tests and the pinned upstream suite, and earned 1.0 in a Docker-backed Harbor run. The [report](evidence/blind-choice.json) and [source-only patch](evidence/blind-choice-source.zip) let you inspect it. This pilot used an earlier generation of the Choice task with the same requirements and a default minimum prefix length of 2. The current seed 42 task uses 4.

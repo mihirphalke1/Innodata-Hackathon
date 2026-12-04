@@ -26,6 +26,7 @@ class Recipe:
     changes: dict[str, str]
     mutants: tuple[Mutant, ...]
     variation: str
+    policy: tuple[tuple[str, object], ...] = ()
 
 
 def replace_once(source: str, old: str, new: str) -> str:

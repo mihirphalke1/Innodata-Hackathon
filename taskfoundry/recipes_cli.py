@@ -20,8 +20,9 @@ def _tests(code: str) -> str:
     )
 
 
-def _help_recipe(source: str, alphabetical: bool) -> Recipe:
+def _help_recipe(source: str, alphabetical: bool, options_last: bool = False) -> Recipe:
     order = "alphabetical heading order" if alphabetical else "order of first visible declaration"
+    placement = "last, after every custom section" if options_last else "first, before every custom section"
     old_format = _method('''
         def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:
             """Writes all the options into the formatter if they exist."""
@@ -54,16 +55,22 @@ def _help_recipe(source: str, alphabetical: bool) -> Recipe:
                     else:
                         ungrouped.append(record)
 
-            if ungrouped:
-                with formatter.section(_("Options")):
-                    formatter.write_dl(ungrouped)
-
+            UNGROUPED_FIRST
             HEADINGS
 
             for heading in headings:
                 with formatter.section(heading):
                     formatter.write_dl(sections[heading])
+            UNGROUPED_LAST
     ''')
+    ungrouped_block = (
+        "        if ungrouped:\n"
+        "            with formatter.section(_(\"Options\")):\n"
+        "                formatter.write_dl(ungrouped)\n"
+    )
+    new_format = new_format.replace(
+        "        UNGROUPED_FIRST\n", "" if options_last else ungrouped_block + "\n"
+    ).replace("        UNGROUPED_LAST\n", "\n" + ungrouped_block if options_last else "")
     headings = "headings = sorted(sections)" if alphabetical else "headings = sections"
     opposite = "headings = sections" if alphabetical else "headings = sorted(sections)"
     option_start = source.index("class Option(Parameter):")
@@ -122,7 +129,7 @@ def _help_recipe(source: str, alphabetical: bool) -> Recipe:
             )
             assert output.count("Options:") == 1, output
             assert "Delivery:" in output, output
-            assert output.index("Options:") < output.index("Delivery:")
+            assert (output.index("Options:") < output.index("Delivery:")) is OPTIONS_FIRST, output
             standard = output.partition("Options:")[2].split("\n\n", 1)[0]
             assert "--help" in standard and "--verbose" in standard
             assert "--project" not in standard
@@ -141,7 +148,7 @@ def _help_recipe(source: str, alphabetical: bool) -> Recipe:
             assert result.output == "accepted north\n"
             help_result = CliRunner().invoke(ship, ["--help"])
             assert "Delivery:" in help_result.output
-    ''').replace("EXPECTED_ORDER", repr(expected))
+    ''').replace("EXPECTED_ORDER", repr(expected)).replace("OPTIONS_FIRST", repr(not options_last))
     return Recipe(
         id="grouped-option-help",
         title="Group options in CLI help",
@@ -152,7 +159,7 @@ def _help_recipe(source: str, alphabetical: bool) -> Recipe:
             Command authors want to separate options by purpose on their --help pages.
 
             1. Add a keyword-only help_group: str | None = None argument to click.Option. The @click.option decorator must accept it too.
-            2. Put visible options without a heading in the existing Options section. Keep this section first when populated, including automatic --help when enabled.
+            2. Put visible options without a heading in the existing Options section. Place this section {placement}, whenever it is populated, including automatic --help when enabled.
             3. Put each visible option with a nonempty custom heading in a section titled with that exact heading. Emit custom sections in {order}. Preserve original row order within each heading and list alternate spellings in the existing row format.
             4. Omit hidden options and any resulting empty section. Keep positional argument rendering independent. With no custom headings, existing help output and parsing must stay unchanged.
 
@@ -178,21 +185,59 @@ def _help_recipe(source: str, alphabetical: bool) -> Recipe:
                 test_id="test_group_order", changes={CORE: inverted},
             ),
         ),
-        variation=f"Custom sections use {order}",
+        variation=f"Custom sections use {order}; the default Options section comes {placement.split(',')[0]}",
     )
 
 
-def _relationship_recipe(source: str, exclusive: bool) -> Recipe:
-    relation = "at_most_one" if exclusive else "all_or_none"
-    formal = (
-        "reject any invocation with more than one member present"
-        if exclusive else
-        "reject any invocation with some but not all members present"
+RELATIONSHIP_RULES = {
+    "at_most_one": (
+        "reject any invocation with more than one member present",
+        "len(present) > 1", lambda count, size: count > 1,
+    ),
+    "all_or_none": (
+        "reject any invocation with some but not all members present",
+        "0 < len(present) < len(names)", lambda count, size: 0 < count < size,
+    ),
+    "exactly_one": (
+        "reject any invocation unless exactly one member is present",
+        "len(present) != 1", lambda count, size: count != 1,
+    ),
+    "at_least_one": (
+        "reject any invocation where no member is present",
+        "not present", lambda count, size: count == 0,
+    ),
+}
+
+# (args, DELIVERY_PORT value, port type, default_map, members present, accepted output)
+EXPLICIT_SCENARIOS = (
+    (["--no-color", "--port", "0"], None, "int", None, 2, "accepted False 0\n"),
+    (["--no-color"], None, "int", None, 1, "accepted False 0\n"),
+    (["--port", "0"], None, "int", None, 1, "accepted False 0\n"),
+    (["--no-color", "--port", ""], None, "str", None, 2, "accepted False \n"),
+)
+SOURCE_SCENARIOS = (
+    (["--no-color"], "0", "int", None, 2, "accepted False 0\n"),
+    ([], "0", "int", None, 1, "accepted False 0\n"),
+    (["--no-color"], "", "str", None, 1, "accepted False 0\n"),
+    ([], None, "int", {"port": 41, "color": True}, 0, "accepted True 41\n"),
+)
+
+
+def _relationship_cases(scenarios, violates):
+    return [
+        (args, env, port_type, default_map, None if violates(present, 2) else output)
+        for args, env, port_type, default_map, present, output in scenarios
+    ]
+
+
+def _relationship_recipe(source: str, relation: str) -> Recipe:
+    formal, condition, violates = RELATIONSHIP_RULES[relation]
+    explicit = _relationship_cases(EXPLICIT_SCENARIOS, violates)
+    sources = _relationship_cases(SOURCE_SCENARIOS, violates)
+    violating = next(
+        case[0] for case in explicit + sources if case[4] is None and case[1] is None
     )
-    condition = "len(present) > 1" if exclusive else "0 < len(present) < len(names)"
-    first_use = ["--no-color", "--port", "0"] if exclusive else ["--no-color"]
-    accepted_use = ["--no-color"] if exclusive else ["--no-color", "--port", "0"]
-    environment_use = ["--no-color"] if exclusive else []
+    other_rule = next(rule for rule in RELATIONSHIP_RULES if rule != relation)
     command_start = source.index("class Command:\n")
     group_start = source.index("class Group(Command):\n")
     command = source[command_start:group_start]
@@ -275,55 +320,47 @@ def _relationship_recipe(source: str, exclusive: bool) -> Recipe:
                 option_relationships=(relationship,),
             )
 
-        def test_relationship_rejects_selected_values():
-            cli = make_cli()
+        def check(cases):
             runner = CliRunner()
-            result = runner.invoke(cli, FIRST_USE, env={"DELIVERY_PORT": None})
-            assert result.exit_code == 2, result.output
-            assert "color" in result.output and "port" in result.output
-            assert "accepted" not in result.output
-            result = runner.invoke(cli, ACCEPTED_USE, env={"DELIVERY_PORT": None})
-            assert result.exit_code == 0, result.output
-            assert result.output.startswith("accepted False ")
-            empty_arg = runner.invoke(
-                make_cli(port_type=str), ENVIRONMENT_USE + ["--port", ""],
-                env={"DELIVERY_PORT": None},
-            )
-            assert empty_arg.exit_code == 2, empty_arg.output
-            assert "color" in empty_arg.output and "port" in empty_arg.output
-            assert "accepted" not in empty_arg.output
+            for args, port_env, port_type, default_map, accepted in cases:
+                cli = make_cli(port_type={"int": int, "str": str}[port_type])
+                result = runner.invoke(
+                    cli, args, env={"DELIVERY_PORT": port_env}, default_map=default_map,
+                )
+                scenario = f"args={args!r} DELIVERY_PORT={port_env!r} default_map={default_map!r}"
+                if accepted is None:
+                    assert result.exit_code == 2, (scenario, result.output)
+                    assert "color" in result.output and "port" in result.output, scenario
+                    assert "accepted" not in result.output, scenario
+                else:
+                    assert result.exit_code == 0, (scenario, result.output)
+                    assert result.output == accepted, scenario
+
+        def test_relationship_rejects_selected_values():
+            check(EXPLICIT_CASES)
 
         def test_relationship_honors_sources():
-            cli = make_cli()
-            runner = CliRunner()
-            result = runner.invoke(cli, ENVIRONMENT_USE, env={"DELIVERY_PORT": "0"})
-            assert result.exit_code == 2, result.output
-            empty_env = runner.invoke(make_cli(port_type=str), ENVIRONMENT_USE, env={"DELIVERY_PORT": ""})
-            assert empty_env.exit_code == 0, empty_env.output
-            assert empty_env.output == "accepted False 0\n"
-            fallback = runner.invoke(
-                cli, [], env={"DELIVERY_PORT": None}, default_map={"port": 41, "color": True},
-            )
-            assert fallback.exit_code == 0, fallback.output
-            assert fallback.output == "accepted True 41\n"
+            check(SOURCE_CASES)
 
         def test_relationship_keeps_help_eager():
             cli = make_cli()
-            result = CliRunner().invoke(cli, FIRST_USE + ["--help"], env={"DELIVERY_PORT": None})
+            result = CliRunner().invoke(cli, VIOLATING + ["--help"], env={"DELIVERY_PORT": None})
             assert result.exit_code == 0, result.output
             assert "Usage:" in result.output and "accepted" not in result.output
-            ctx = cli.make_context("deploy", FIRST_USE, resilient_parsing=True)
+            ctx = cli.make_context("deploy", VIOLATING, resilient_parsing=True)
             assert ctx.resilient_parsing
 
         def test_relationship_rejects_bad_declarations():
-            with pytest.raises(ValueError):
-                make_cli((RELATION, "color", "missing"))
-            with pytest.raises(ValueError):
-                make_cli((RELATION, "color", "color"))
+            for relationship in [
+                (RELATION, "color", "missing"), (RELATION, "color", "color"),
+                (RELATION, "color"), (OTHER_RULE, "color", "port"),
+            ]:
+                with pytest.raises(ValueError):
+                    make_cli(relationship)
     ''')
     for token, value in (
-        ("RELATION", relation), ("FIRST_USE", first_use), ("ACCEPTED_USE", accepted_use),
-        ("ENVIRONMENT_USE", environment_use),
+        ("EXPLICIT_CASES", explicit), ("SOURCE_CASES", sources), ("VIOLATING", violating),
+        ("OTHER_RULE", other_rule), ("RELATION", relation),
     ):
         feature_tests = feature_tests.replace(token, repr(value))
     return Recipe(
@@ -335,7 +372,7 @@ def _relationship_recipe(source: str, exclusive: bool) -> Recipe:
 
             A deployment command needs a declarative rule relating its inputs before the command callback runs.
 
-            1. Add a keyword-only option_relationships argument to click.Command, defaulting to an empty sequence. Accept a sequence of (rule, option_name, option_name, ...) tuples where rule is {relation} and there are at least two distinct option names in params. Names are internal names such as output_file, independent of flag spelling. Invalid rules or member names raise ValueError during construction.
+            1. Add a keyword-only option_relationships argument to click.Command, defaulting to an empty sequence. Accept a sequence of (rule, option_name, option_name, ...) tuples where rule is the string "{relation}" and there are at least two distinct option names in params. Names are internal names such as output_file, independent of flag spelling. Any other rule name, fewer than two members, duplicate members, or unknown member names raise ValueError during construction.
             2. For each declared relationship, {formal}. An option is present if Click resolves its source to COMMANDLINE or ENVIRONMENT, even if its value is false, empty, or zero. A literal empty string passed as a command-line argument counts as present. A raw empty environment variable remains unset under Click's existing resolution rules. Defaults, default-map values, and prompt results do not count toward presence.
             3. Report a Click usage error identifying the affected option names. Do not invoke the command callback on violations.
             4. Preserve eager help and skip the relationship check during resilient parsing, used for actions such as completion. Commands with no relationships retain current behavior.
@@ -524,12 +561,43 @@ def _aliases_recipe(source: str, discoverable: bool) -> Recipe:
     )
 
 
+HELP_POLICIES = tuple(
+    {"alphabetical": alphabetical, "options_last": options_last}
+    for alphabetical in (True, False) for options_last in (False, True)
+)
+RELATIONSHIP_POLICIES = tuple({"relation": relation} for relation in RELATIONSHIP_RULES)
+ALIAS_POLICIES = ({"discoverable": True}, {"discoverable": False})
+
+
+def build_family(family: str, source: str, policy: dict) -> Recipe:
+    builders = {
+        "grouped-option-help": _help_recipe,
+        "option-relationships": _relationship_recipe,
+        "command-aliases": _aliases_recipe,
+    }
+    return builders[family](source, **policy)
+
+
+def policies(family: str) -> tuple[dict, ...]:
+    return {
+        "grouped-option-help": HELP_POLICIES,
+        "option-relationships": RELATIONSHIP_POLICIES,
+        "command-aliases": ALIAS_POLICIES,
+    }[family]
+
+
+def choose_policies(seed: int) -> dict[str, dict]:
+    variant = Random(f"click-cli:{seed}")
+    return {
+        "grouped-option-help": variant.choice(HELP_POLICIES),
+        "option-relationships": variant.choice(RELATIONSHIP_POLICIES),
+        "command-aliases": variant.choice(ALIAS_POLICIES),
+    }
+
+
 def build_recipes(baseline: Path, seed: int) -> list[Recipe]:
     """Generate behavior variants from a clean Click baseline and a deterministic seed."""
     source = (baseline / CORE).read_text(encoding="utf-8")
-    variant = Random(f"click-cli:{seed}")
     return [
-        _help_recipe(source, alphabetical=variant.choice((True, False))),
-        _relationship_recipe(source, exclusive=variant.choice((True, False))),
-        _aliases_recipe(source, discoverable=variant.choice((True, False))),
+        build_family(family, source, policy) for family, policy in choose_policies(seed).items()
     ]

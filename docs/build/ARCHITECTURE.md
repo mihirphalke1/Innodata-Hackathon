@@ -24,6 +24,10 @@ Click declares Python 3.10+ and pytest as its test dependency. Harbor 0.25.0 req
 
 The factory bounds generation to source-backed feature families it can validate. Reproducibility means generating the same package content for the same commit, recipe revision, and generation inputs. New repositories require an adapter and coverage. Runtime generation and validation use no model endpoint. Document coding assistants used in development separately.
 
+## Variation and agent evaluation
+
+`taskfoundry/families.py` registers each family's policy variants, and the seed picks one per family. `taskfoundry/variation.py` validates every variant with the same local gates. It then builds a cross-policy matrix: each variant's reference patch runs in a fresh checkout against every sibling's feature tests, and each off-diagonal cell must record at least one failure. `taskfoundry/agent_eval.py` runs `harbor run -a terminus-2 -m <model>` on packages. Terminus-2 calls the model from the host through LiteLLM and drives tmux inside the offline container. Keys come from an ignored env file and are redacted from logs.
+
 ## Harbor package
 
 | File | Contract |

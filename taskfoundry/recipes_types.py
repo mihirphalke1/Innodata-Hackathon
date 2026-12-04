@@ -62,8 +62,8 @@ CHOICE_MATCH_WITH_PREFIX = """\
 """
 
 
-def _choice_recipe(baseline: Path, rng: Random) -> Recipe:
-    minimum = rng.choice((2, 3))
+def _choice_recipe(baseline: Path, minimum: int) -> Recipe:
+    ambiguous = "provision-"[:max(minimum, 3)]
     source = (baseline / TYPES_PATH).read_text()
     init = f"""\
     def __init__(
@@ -154,16 +154,16 @@ def _choice_recipe(baseline: Path, rng: Random) -> Recipe:
         def test_ambiguous_prefix_lists_matches():
             @click.command()
             @click.option("--profile", type=click.Choice(
-                ["production", "profile", "staging"], allow_prefix=True
+                ["provision-west", "provision-east", "staging"], allow_prefix=True
             ))
             def run(profile):
                 click.echo(profile)
 
-            result = CliRunner().invoke(run, ["--profile", "pro"])
+            result = CliRunner().invoke(run, ["--profile", {ambiguous!r}])
             assert result.exit_code == 2
             assert "ambiguous" in result.output.lower()
-            first_match = result.output.index("production")
-            assert first_match < result.output.find("profile", first_match)
+            first_match = result.output.index("provision-west")
+            assert first_match < result.output.find("provision-east", first_match)
             assert "staging" not in result.output
 
 
@@ -242,10 +242,19 @@ SPLIT_ENVVAR = """\
 """
 
 
-def _envvar_recipe(baseline: Path, rng: Random) -> Recipe:
-    keep_empty = rng.choice((True, False))
+def _envvar_recipe(baseline: Path, keep_empty: bool, strip_fields: bool) -> Recipe:
     policy = "preserve empty fields" if keep_empty else "discard empty fields"
-    sample_tuple = ("red", "", " dark blue", "") if keep_empty else ("red", " dark blue")
+    fields = ["red", " ", "  dark blue ", ""]
+    if strip_fields:
+        fields = [field.strip() for field in fields]
+    sample_tuple = tuple(field for field in fields if keep_empty or field)
+    whitespace = (
+        "Strip leading and trailing whitespace from every field first, so a field of"
+        " only whitespace becomes empty. Keep whitespace inside a field verbatim"
+        if strip_fields else
+        "Keep every field verbatim, including surrounding whitespace; a field of only"
+        " whitespace is not empty"
+    )
     source = (baseline / CORE_PATH).read_text()
     source = replace_once(
         source,
@@ -282,6 +291,8 @@ def _envvar_recipe(baseline: Path, rng: Random) -> Recipe:
             else:
                 multi_rv = rv.split(self.envvar_delimiter)
 """
+    if strip_fields:
+        split += "                multi_rv = [field.strip() for field in multi_rv]\n"
     if not keep_empty:
         split += "                multi_rv = [field for field in multi_rv if field]\n"
     split += group_guard + SPLIT_ENVVAR[SPLIT_ENVVAR.index("            if self.multiple"):]
@@ -300,8 +311,8 @@ def _envvar_recipe(baseline: Path, rng: Random) -> Recipe:
           already split (a repeated option or one with `nargs` other than 1), use
           this delimiter instead of the type's native splitter. This applies to
           named environment variables and variables found via the automatic prefix.
-        - After the literal split, {policy} before grouping and conversion.
-          Keep whitespace inside nonempty fields verbatim.
+        - After the literal split: {whitespace}. Then {policy}. Do both before
+          grouping and conversion.
         - Preserve normal conversion and grouping, including composite tuple
           types. When a custom-delimited repeated option expects multiple values per
           occurrence, reject a trailing partial group as a Click bad-parameter
@@ -326,7 +337,7 @@ def _envvar_recipe(baseline: Path, rng: Random) -> Recipe:
             def cli(tag):
                 click.echo(repr(tag))
 
-            result = CliRunner().invoke(cli, [], env={{"APP_TAG": "red|||| dark blue||"}})
+            result = CliRunner().invoke(cli, [], env={{"APP_TAG": "red|| ||  dark blue ||"}})
             assert result.exit_code == 0
             assert result.output == repr({sample_tuple!r}) + "\n"
 
@@ -420,12 +431,34 @@ def _envvar_recipe(baseline: Path, rng: Random) -> Recipe:
                 changes={CORE_PATH: replace_once(source, group_guard, "")},
             ),
         ),
-        variation=f"On a custom literal delimiter, {policy}.",
+        variation=f"On a custom literal delimiter, {'strip' if strip_fields else 'keep'} field whitespace and {policy}.",
     )
+
+
+CHOICE_POLICIES = tuple({"minimum": minimum} for minimum in (2, 3, 4))
+ENVVAR_POLICIES = tuple(
+    {"keep_empty": keep_empty, "strip_fields": strip_fields}
+    for keep_empty in (True, False) for strip_fields in (False, True)
+)
+
+
+def build_family(family: str, baseline: Path, policy: dict) -> Recipe:
+    builders = {"choice-prefix": _choice_recipe, "envvar-delimiter": _envvar_recipe}
+    return builders[family](baseline, **policy)
+
+
+def policies(family: str) -> tuple[dict, ...]:
+    return {"choice-prefix": CHOICE_POLICIES, "envvar-delimiter": ENVVAR_POLICIES}[family]
+
+
+def choose_policies(seed: int) -> dict[str, dict]:
+    return {
+        "choice-prefix": Random(f"{seed}:choice-prefix").choice(CHOICE_POLICIES),
+        "envvar-delimiter": Random(f"{seed}:envvar-delimiter").choice(ENVVAR_POLICIES),
+    }
 
 
 def build_recipes(baseline: Path, seed: int) -> list[Recipe]:
     return [
-        _choice_recipe(baseline, Random(f"{seed}:choice-prefix")),
-        _envvar_recipe(baseline, Random(f"{seed}:envvar-delimiter")),
+        build_family(family, baseline, policy) for family, policy in choose_policies(seed).items()
     ]

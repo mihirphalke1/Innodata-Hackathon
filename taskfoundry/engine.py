@@ -24,10 +24,9 @@ CHECKS = (
 
 
 def recipe_batch(baseline, seed):
-    from .recipes_cli import build_recipes as cli_recipes
-    from .recipes_types import build_recipes as types_recipes
+    from .families import build_batch
 
-    recipes = cli_recipes(baseline, seed) + types_recipes(baseline, seed)
+    recipes = build_batch(baseline, seed)
     if len(recipes) != 5 or len({recipe.id for recipe in recipes}) != 5:
         raise ValueError("The factory must produce five distinct task families.")
     return recipes
@@ -157,6 +156,7 @@ def fresh_task(recipe, use_harbor):
         "title": recipe.title,
         "summary": recipe.summary,
         "variation": recipe.variation,
+        "policy": dict(recipe.policy),
         "instruction": recipe.instruction,
         "status": "pending",
         "files": [],

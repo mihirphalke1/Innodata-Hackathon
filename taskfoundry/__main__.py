@@ -19,6 +19,22 @@ def main():
         action.add_argument("--out", type=Path, required=True)
         if command == "build":
             action.add_argument("--harbor", action="store_true", help="Also run Harbor NOP and Oracle in Docker.")
+    variation = commands.add_parser("variation", help="Validate every policy variant and the cross-policy matrix.")
+    variation.add_argument("--baseline", type=Path, default=DEFAULT_BASELINE)
+    variation.add_argument("--out", type=Path, required=True)
+    variation.add_argument("--matrix-only", action="store_true", help="Skip per-variant gate validation.")
+    evaluate = commands.add_parser("evaluate", help="Run Harbor's Terminus-2 agent with real models on task packages.")
+    evaluate.add_argument("--tasks", type=Path, required=True, help="Directory containing task packages.")
+    evaluate.add_argument("--model", action="append", required=True, help="LiteLLM model name; repeat for several.")
+    evaluate.add_argument("--out", type=Path, required=True)
+    evaluate.add_argument("--env-file", type=Path, help="File with provider API keys, such as .env.eval.")
+    evaluate.add_argument("--attempts", type=int, default=1)
+    evaluate.add_argument("--max-turns", type=int, default=40)
+    evaluate.add_argument("--concurrency", type=int, default=1)
+    evaluate.add_argument("--llm-retries", type=int, default=8, help="LiteLLM retries with backoff for rate limits.")
+    merge = commands.add_parser("merge-evaluations", help="Combine evaluation runs into one report.")
+    merge.add_argument("runs", type=Path, nargs="+")
+    merge.add_argument("--out", type=Path, required=True)
     serve = commands.add_parser("serve")
     serve.add_argument("--port", type=int, default=8765)
     serve.add_argument("--baseline", type=Path, default=DEFAULT_BASELINE)
@@ -29,6 +45,45 @@ def main():
 
         serve_browser(args.baseline.resolve(), args.port)
         return 0
+
+    if args.command == "merge-evaluations":
+        from .agent_eval import merge_reports
+
+        merged = merge_reports(args.runs, args.out)
+        print(json.dumps(merged["by_model"], indent=2))
+        return 0
+
+    if args.command == "evaluate":
+        from .agent_eval import run_evaluation
+
+        try:
+            report = run_evaluation(
+                args.tasks, args.out, args.model, env_file=args.env_file, attempts=args.attempts,
+                max_turns=args.max_turns, concurrency=args.concurrency, llm_retries=args.llm_retries,
+            )
+        except (ValueError, OSError) as error:
+            print(f"TaskFoundry: {error}", file=sys.stderr)
+            return 1
+        print(json.dumps({"by_model": report["by_model"], "report": str(args.out / "evaluation.md")}, indent=2))
+        return 0
+
+    if args.command == "variation":
+        from .variation import run_variation
+
+        try:
+            report = run_variation(args.baseline, args.out, validate=not args.matrix_only)
+        except (ValueError, OSError, subprocess.CalledProcessError) as error:
+            print(f"TaskFoundry: {error}", file=sys.stderr)
+            return 1
+        summary = report["summary"]
+        print(json.dumps(summary | {"report": str(args.out / "variation.md")}, indent=2))
+        ok = (
+            summary["all_diagonals_pass"]
+            and summary["ordered_pairs_distinguished"] == summary["ordered_pairs"]
+            and summary["variants_validated"] in (None, summary["variants"])
+            and summary["mutants_caught"] in (None, summary["mutants_total"])
+        )
+        return int(not ok)
 
     try:
         checked_seed = check_seed(args.seed)

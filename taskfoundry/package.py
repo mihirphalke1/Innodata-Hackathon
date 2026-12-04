@@ -24,7 +24,7 @@ git apply /solution/reference.patch
 """
 DOCKERFILE = f"""FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
 RUN apt-get update \\
-    && apt-get install -y --no-install-recommends git less \\
+    && apt-get install -y --no-install-recommends git less tmux \\
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 RUN git init -q \\
@@ -88,6 +88,10 @@ def write_executable(path, content):
     path.chmod(0o755)
 
 
+def policy_text(recipe: Recipe):
+    return "; ".join(f"{key}={value}" for key, value in recipe.policy)
+
+
 def package_task(path, recipe: Recipe, seed, patch):
     for directory in ("environment", "solution", "tests"):
         (path / directory).mkdir(parents=True, exist_ok=False)
@@ -104,6 +108,7 @@ factory = "TaskFoundry"
 recipe = "{recipe.id}"
 seed = {seed}
 harbor_version = "{HARBOR_VERSION}"
+policy = "{policy_text(recipe)}"
 
 [verifier]
 timeout_sec = 180.0

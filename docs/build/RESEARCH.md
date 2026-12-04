@@ -22,3 +22,8 @@ Scores are internal estimates on the public rubric, ordered implementation / val
 | Visual parcel-routing counterfactual benchmark | 4.5 / 4.8 / 4.6 / 4.4 / 4.4 | 91.3 |
 
 The visual option would require frontier multimodal evaluation. The user’s compulsory-repository update directs this build to Track 1. Click uses Python and pytest, with distinct command semantics and a fast full upstream regression suite.
+
+## Agent evaluation constraints (Dec 4)
+
+- Harbor Terminus-2 calls the model from the host through LiteLLM. Task containers can therefore stay `no-network`, and the image only needs `tmux`.
+- Free tiers checked with the user's keys. Groq's on-demand tier allows 8,000 tokens per minute, which is below one Terminus-2 request, so it cannot run multi-turn agents. Gemini 2.5 Flash is closed to new users. Gemini 3.8 Flash returned 503 (high demand). Gemini 3.5 Flash, 3 Flash preview and 3.5 Flash Lite all responded and were used. OpenRouter rejected the supplied key format.

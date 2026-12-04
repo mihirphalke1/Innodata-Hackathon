@@ -1,0 +1,981 @@
+{
+  "families": [
+    {
+      "diagonal_passes": true,
+      "family": "grouped-option-help",
+      "matrix": [
+        [
+          {
+            "complete": true,
+            "failed": [],
+            "solution": "alphabetical-true-optionslast-false",
+            "tests": "alphabetical-true-optionslast-false",
+            "total": 3
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_hidden_and_default_sections"
+            ],
+            "solution": "alphabetical-true-optionslast-false",
+            "tests": "alphabetical-true-optionslast-true",
+            "total": 3
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_group_order"
+            ],
+            "solution": "alphabetical-true-optionslast-false",
+            "tests": "alphabetical-false-optionslast-false",
+            "total": 3
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_group_order",
+              "test_hidden_and_default_sections"
+            ],
+            "solution": "alphabetical-true-optionslast-false",
+            "tests": "alphabetical-false-optionslast-true",
+            "total": 3
+          }
+        ],
+        [
+          {
+            "complete": true,
+            "failed": [
+              "test_hidden_and_default_sections"
+            ],
+            "solution": "alphabetical-true-optionslast-true",
+            "tests": "alphabetical-true-optionslast-false",
+            "total": 3
+          },
+          {
+            "complete": true,
+            "failed": [],
+            "solution": "alphabetical-true-optionslast-true",
+            "tests": "alphabetical-true-optionslast-true",
+            "total": 3
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_group_order",
+              "test_hidden_and_default_sections"
+            ],
+            "solution": "alphabetical-true-optionslast-true",
+            "tests": "alphabetical-false-optionslast-false",
+            "total": 3
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_group_order"
+            ],
+            "solution": "alphabetical-true-optionslast-true",
+            "tests": "alphabetical-false-optionslast-true",
+            "total": 3
+          }
+        ],
+        [
+          {
+            "complete": true,
+            "failed": [
+              "test_group_order"
+            ],
+            "solution": "alphabetical-false-optionslast-false",
+            "tests": "alphabetical-true-optionslast-false",
+            "total": 3
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_group_order",
+              "test_hidden_and_default_sections"
+            ],
+            "solution": "alphabetical-false-optionslast-false",
+            "tests": "alphabetical-true-optionslast-true",
+            "total": 3
+          },
+          {
+            "complete": true,
+            "failed": [],
+            "solution": "alphabetical-false-optionslast-false",
+            "tests": "alphabetical-false-optionslast-false",
+            "total": 3
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_hidden_and_default_sections"
+            ],
+            "solution": "alphabetical-false-optionslast-false",
+            "tests": "alphabetical-false-optionslast-true",
+            "total": 3
+          }
+        ],
+        [
+          {
+            "complete": true,
+            "failed": [
+              "test_group_order",
+              "test_hidden_and_default_sections"
+            ],
+            "solution": "alphabetical-false-optionslast-true",
+            "tests": "alphabetical-true-optionslast-false",
+            "total": 3
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_group_order"
+            ],
+            "solution": "alphabetical-false-optionslast-true",
+            "tests": "alphabetical-true-optionslast-true",
+            "total": 3
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_hidden_and_default_sections"
+            ],
+            "solution": "alphabetical-false-optionslast-true",
+            "tests": "alphabetical-false-optionslast-false",
+            "total": 3
+          },
+          {
+            "complete": true,
+            "failed": [],
+            "solution": "alphabetical-false-optionslast-true",
+            "tests": "alphabetical-false-optionslast-true",
+            "total": 3
+          }
+        ]
+      ],
+      "pairs": 12,
+      "pairs_distinguished": 12,
+      "variants": [
+        {
+          "checks": {
+            "local-nop": "passed",
+            "local-oracle": "passed"
+          },
+          "feature_tests": 3,
+          "instruction_lines": 10,
+          "label": "alphabetical=True, options_last=False",
+          "mutants": 2,
+          "mutants_caught": 2,
+          "policy": {
+            "alphabetical": true,
+            "options_last": false
+          },
+          "slug": "alphabetical-true-optionslast-false",
+          "status": "local-only",
+          "variation": "Custom sections use alphabetical heading order; the default Options section comes first"
+        },
+        {
+          "checks": {
+            "local-nop": "passed",
+            "local-oracle": "passed"
+          },
+          "feature_tests": 3,
+          "instruction_lines": 10,
+          "label": "alphabetical=True, options_last=True",
+          "mutants": 2,
+          "mutants_caught": 2,
+          "policy": {
+            "alphabetical": true,
+            "options_last": true
+          },
+          "slug": "alphabetical-true-optionslast-true",
+          "status": "local-only",
+          "variation": "Custom sections use alphabetical heading order; the default Options section comes last"
+        },
+        {
+          "checks": {
+            "local-nop": "passed",
+            "local-oracle": "passed"
+          },
+          "feature_tests": 3,
+          "instruction_lines": 10,
+          "label": "alphabetical=False, options_last=False",
+          "mutants": 2,
+          "mutants_caught": 2,
+          "policy": {
+            "alphabetical": false,
+            "options_last": false
+          },
+          "slug": "alphabetical-false-optionslast-false",
+          "status": "local-only",
+          "variation": "Custom sections use order of first visible declaration; the default Options section comes first"
+        },
+        {
+          "checks": {
+            "local-nop": "passed",
+            "local-oracle": "passed"
+          },
+          "feature_tests": 3,
+          "instruction_lines": 10,
+          "label": "alphabetical=False, options_last=True",
+          "mutants": 2,
+          "mutants_caught": 2,
+          "policy": {
+            "alphabetical": false,
+            "options_last": true
+          },
+          "slug": "alphabetical-false-optionslast-true",
+          "status": "local-only",
+          "variation": "Custom sections use order of first visible declaration; the default Options section comes last"
+        }
+      ]
+    },
+    {
+      "diagonal_passes": true,
+      "family": "option-relationships",
+      "matrix": [
+        [
+          {
+            "complete": true,
+            "failed": [],
+            "solution": "relation-atmostone",
+            "tests": "relation-atmostone",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_relationship_honors_sources",
+              "test_relationship_keeps_help_eager",
+              "test_relationship_rejects_bad_declarations",
+              "test_relationship_rejects_selected_values"
+            ],
+            "solution": "relation-atmostone",
+            "tests": "relation-allornone",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_relationship_honors_sources",
+              "test_relationship_keeps_help_eager",
+              "test_relationship_rejects_bad_declarations",
+              "test_relationship_rejects_selected_values"
+            ],
+            "solution": "relation-atmostone",
+            "tests": "relation-exactlyone",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_relationship_honors_sources",
+              "test_relationship_keeps_help_eager",
+              "test_relationship_rejects_bad_declarations",
+              "test_relationship_rejects_selected_values"
+            ],
+            "solution": "relation-atmostone",
+            "tests": "relation-atleastone",
+            "total": 4
+          }
+        ],
+        [
+          {
+            "complete": true,
+            "failed": [
+              "test_relationship_honors_sources",
+              "test_relationship_keeps_help_eager",
+              "test_relationship_rejects_bad_declarations",
+              "test_relationship_rejects_selected_values"
+            ],
+            "solution": "relation-allornone",
+            "tests": "relation-atmostone",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [],
+            "solution": "relation-allornone",
+            "tests": "relation-allornone",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_relationship_honors_sources",
+              "test_relationship_keeps_help_eager",
+              "test_relationship_rejects_selected_values"
+            ],
+            "solution": "relation-allornone",
+            "tests": "relation-exactlyone",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_relationship_honors_sources",
+              "test_relationship_keeps_help_eager",
+              "test_relationship_rejects_selected_values"
+            ],
+            "solution": "relation-allornone",
+            "tests": "relation-atleastone",
+            "total": 4
+          }
+        ],
+        [
+          {
+            "complete": true,
+            "failed": [
+              "test_relationship_honors_sources",
+              "test_relationship_keeps_help_eager",
+              "test_relationship_rejects_selected_values"
+            ],
+            "solution": "relation-exactlyone",
+            "tests": "relation-atmostone",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_relationship_honors_sources",
+              "test_relationship_keeps_help_eager",
+              "test_relationship_rejects_selected_values"
+            ],
+            "solution": "relation-exactlyone",
+            "tests": "relation-allornone",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [],
+            "solution": "relation-exactlyone",
+            "tests": "relation-exactlyone",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_relationship_honors_sources",
+              "test_relationship_keeps_help_eager",
+              "test_relationship_rejects_selected_values"
+            ],
+            "solution": "relation-exactlyone",
+            "tests": "relation-atleastone",
+            "total": 4
+          }
+        ],
+        [
+          {
+            "complete": true,
+            "failed": [
+              "test_relationship_honors_sources",
+              "test_relationship_keeps_help_eager",
+              "test_relationship_rejects_selected_values"
+            ],
+            "solution": "relation-atleastone",
+            "tests": "relation-atmostone",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_relationship_honors_sources",
+              "test_relationship_keeps_help_eager",
+              "test_relationship_rejects_selected_values"
+            ],
+            "solution": "relation-atleastone",
+            "tests": "relation-allornone",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_relationship_honors_sources",
+              "test_relationship_keeps_help_eager",
+              "test_relationship_rejects_selected_values"
+            ],
+            "solution": "relation-atleastone",
+            "tests": "relation-exactlyone",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [],
+            "solution": "relation-atleastone",
+            "tests": "relation-atleastone",
+            "total": 4
+          }
+        ]
+      ],
+      "pairs": 12,
+      "pairs_distinguished": 12,
+      "variants": [
+        {
+          "checks": {
+            "local-nop": "passed",
+            "local-oracle": "passed"
+          },
+          "feature_tests": 4,
+          "instruction_lines": 10,
+          "label": "relation=at_most_one",
+          "mutants": 2,
+          "mutants_caught": 2,
+          "policy": {
+            "relation": "at_most_one"
+          },
+          "slug": "relation-atmostone",
+          "status": "local-only",
+          "variation": "Presence rule uses at_most_one"
+        },
+        {
+          "checks": {
+            "local-nop": "passed",
+            "local-oracle": "passed"
+          },
+          "feature_tests": 4,
+          "instruction_lines": 10,
+          "label": "relation=all_or_none",
+          "mutants": 2,
+          "mutants_caught": 2,
+          "policy": {
+            "relation": "all_or_none"
+          },
+          "slug": "relation-allornone",
+          "status": "local-only",
+          "variation": "Presence rule uses all_or_none"
+        },
+        {
+          "checks": {
+            "local-nop": "passed",
+            "local-oracle": "passed"
+          },
+          "feature_tests": 4,
+          "instruction_lines": 10,
+          "label": "relation=exactly_one",
+          "mutants": 2,
+          "mutants_caught": 2,
+          "policy": {
+            "relation": "exactly_one"
+          },
+          "slug": "relation-exactlyone",
+          "status": "local-only",
+          "variation": "Presence rule uses exactly_one"
+        },
+        {
+          "checks": {
+            "local-nop": "passed",
+            "local-oracle": "passed"
+          },
+          "feature_tests": 4,
+          "instruction_lines": 10,
+          "label": "relation=at_least_one",
+          "mutants": 2,
+          "mutants_caught": 2,
+          "policy": {
+            "relation": "at_least_one"
+          },
+          "slug": "relation-atleastone",
+          "status": "local-only",
+          "variation": "Presence rule uses at_least_one"
+        }
+      ]
+    },
+    {
+      "diagonal_passes": true,
+      "family": "command-aliases",
+      "matrix": [
+        [
+          {
+            "complete": true,
+            "failed": [],
+            "solution": "discoverable-true",
+            "tests": "discoverable-true",
+            "total": 3
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_alias_respects_discoverability"
+            ],
+            "solution": "discoverable-true",
+            "tests": "discoverable-false",
+            "total": 3
+          }
+        ],
+        [
+          {
+            "complete": true,
+            "failed": [
+              "test_alias_respects_discoverability"
+            ],
+            "solution": "discoverable-false",
+            "tests": "discoverable-true",
+            "total": 3
+          },
+          {
+            "complete": true,
+            "failed": [],
+            "solution": "discoverable-false",
+            "tests": "discoverable-false",
+            "total": 3
+          }
+        ]
+      ],
+      "pairs": 2,
+      "pairs_distinguished": 2,
+      "variants": [
+        {
+          "checks": {
+            "local-nop": "passed",
+            "local-oracle": "passed"
+          },
+          "feature_tests": 3,
+          "instruction_lines": 10,
+          "label": "discoverable=True",
+          "mutants": 2,
+          "mutants_caught": 2,
+          "policy": {
+            "discoverable": true
+          },
+          "slug": "discoverable-true",
+          "status": "local-only",
+          "variation": "Visible aliases in help and completion"
+        },
+        {
+          "checks": {
+            "local-nop": "passed",
+            "local-oracle": "passed"
+          },
+          "feature_tests": 3,
+          "instruction_lines": 10,
+          "label": "discoverable=False",
+          "mutants": 2,
+          "mutants_caught": 2,
+          "policy": {
+            "discoverable": false
+          },
+          "slug": "discoverable-false",
+          "status": "local-only",
+          "variation": "Invocation-only aliases"
+        }
+      ]
+    },
+    {
+      "diagonal_passes": true,
+      "family": "choice-prefix",
+      "matrix": [
+        [
+          {
+            "complete": true,
+            "failed": [],
+            "solution": "minimum-2",
+            "tests": "minimum-2",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_minimum_prefix_and_opt_out"
+            ],
+            "solution": "minimum-2",
+            "tests": "minimum-3",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_minimum_prefix_and_opt_out"
+            ],
+            "solution": "minimum-2",
+            "tests": "minimum-4",
+            "total": 4
+          }
+        ],
+        [
+          {
+            "complete": true,
+            "failed": [
+              "test_minimum_prefix_and_opt_out"
+            ],
+            "solution": "minimum-3",
+            "tests": "minimum-2",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [],
+            "solution": "minimum-3",
+            "tests": "minimum-3",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_minimum_prefix_and_opt_out"
+            ],
+            "solution": "minimum-3",
+            "tests": "minimum-4",
+            "total": 4
+          }
+        ],
+        [
+          {
+            "complete": true,
+            "failed": [
+              "test_ambiguous_prefix_lists_matches",
+              "test_minimum_prefix_and_opt_out"
+            ],
+            "solution": "minimum-4",
+            "tests": "minimum-2",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_ambiguous_prefix_lists_matches",
+              "test_minimum_prefix_and_opt_out"
+            ],
+            "solution": "minimum-4",
+            "tests": "minimum-3",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [],
+            "solution": "minimum-4",
+            "tests": "minimum-4",
+            "total": 4
+          }
+        ]
+      ],
+      "pairs": 6,
+      "pairs_distinguished": 6,
+      "variants": [
+        {
+          "checks": {
+            "local-nop": "passed",
+            "local-oracle": "passed"
+          },
+          "feature_tests": 4,
+          "instruction_lines": 22,
+          "label": "minimum=2",
+          "mutants": 2,
+          "mutants_caught": 2,
+          "policy": {
+            "minimum": 2
+          },
+          "slug": "minimum-2",
+          "status": "local-only",
+          "variation": "Accept prefixes of at least 2 normalized characters by default."
+        },
+        {
+          "checks": {
+            "local-nop": "passed",
+            "local-oracle": "passed"
+          },
+          "feature_tests": 4,
+          "instruction_lines": 22,
+          "label": "minimum=3",
+          "mutants": 2,
+          "mutants_caught": 2,
+          "policy": {
+            "minimum": 3
+          },
+          "slug": "minimum-3",
+          "status": "local-only",
+          "variation": "Accept prefixes of at least 3 normalized characters by default."
+        },
+        {
+          "checks": {
+            "local-nop": "passed",
+            "local-oracle": "passed"
+          },
+          "feature_tests": 4,
+          "instruction_lines": 22,
+          "label": "minimum=4",
+          "mutants": 2,
+          "mutants_caught": 2,
+          "policy": {
+            "minimum": 4
+          },
+          "slug": "minimum-4",
+          "status": "local-only",
+          "variation": "Accept prefixes of at least 4 normalized characters by default."
+        }
+      ]
+    },
+    {
+      "diagonal_passes": true,
+      "family": "envvar-delimiter",
+      "matrix": [
+        [
+          {
+            "complete": true,
+            "failed": [],
+            "solution": "keepempty-true-stripfields-false",
+            "tests": "keepempty-true-stripfields-false",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_custom_separator_repeated"
+            ],
+            "solution": "keepempty-true-stripfields-false",
+            "tests": "keepempty-true-stripfields-true",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_custom_separator_repeated"
+            ],
+            "solution": "keepempty-true-stripfields-false",
+            "tests": "keepempty-false-stripfields-false",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_custom_separator_repeated"
+            ],
+            "solution": "keepempty-true-stripfields-false",
+            "tests": "keepempty-false-stripfields-true",
+            "total": 4
+          }
+        ],
+        [
+          {
+            "complete": true,
+            "failed": [
+              "test_custom_separator_repeated"
+            ],
+            "solution": "keepempty-true-stripfields-true",
+            "tests": "keepempty-true-stripfields-false",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [],
+            "solution": "keepempty-true-stripfields-true",
+            "tests": "keepempty-true-stripfields-true",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_custom_separator_repeated"
+            ],
+            "solution": "keepempty-true-stripfields-true",
+            "tests": "keepempty-false-stripfields-false",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_custom_separator_repeated"
+            ],
+            "solution": "keepempty-true-stripfields-true",
+            "tests": "keepempty-false-stripfields-true",
+            "total": 4
+          }
+        ],
+        [
+          {
+            "complete": true,
+            "failed": [
+              "test_custom_separator_repeated"
+            ],
+            "solution": "keepempty-false-stripfields-false",
+            "tests": "keepempty-true-stripfields-false",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_custom_separator_repeated"
+            ],
+            "solution": "keepempty-false-stripfields-false",
+            "tests": "keepempty-true-stripfields-true",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [],
+            "solution": "keepempty-false-stripfields-false",
+            "tests": "keepempty-false-stripfields-false",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_custom_separator_repeated"
+            ],
+            "solution": "keepempty-false-stripfields-false",
+            "tests": "keepempty-false-stripfields-true",
+            "total": 4
+          }
+        ],
+        [
+          {
+            "complete": true,
+            "failed": [
+              "test_custom_separator_repeated"
+            ],
+            "solution": "keepempty-false-stripfields-true",
+            "tests": "keepempty-true-stripfields-false",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_custom_separator_repeated"
+            ],
+            "solution": "keepempty-false-stripfields-true",
+            "tests": "keepempty-true-stripfields-true",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [
+              "test_custom_separator_repeated"
+            ],
+            "solution": "keepempty-false-stripfields-true",
+            "tests": "keepempty-false-stripfields-false",
+            "total": 4
+          },
+          {
+            "complete": true,
+            "failed": [],
+            "solution": "keepempty-false-stripfields-true",
+            "tests": "keepempty-false-stripfields-true",
+            "total": 4
+          }
+        ]
+      ],
+      "pairs": 12,
+      "pairs_distinguished": 12,
+      "variants": [
+        {
+          "checks": {
+            "local-nop": "passed",
+            "local-oracle": "passed"
+          },
+          "feature_tests": 4,
+          "instruction_lines": 26,
+          "label": "keep_empty=True, strip_fields=False",
+          "mutants": 2,
+          "mutants_caught": 2,
+          "policy": {
+            "keep_empty": true,
+            "strip_fields": false
+          },
+          "slug": "keepempty-true-stripfields-false",
+          "status": "local-only",
+          "variation": "On a custom literal delimiter, keep field whitespace and preserve empty fields."
+        },
+        {
+          "checks": {
+            "local-nop": "passed",
+            "local-oracle": "passed"
+          },
+          "feature_tests": 4,
+          "instruction_lines": 26,
+          "label": "keep_empty=True, strip_fields=True",
+          "mutants": 2,
+          "mutants_caught": 2,
+          "policy": {
+            "keep_empty": true,
+            "strip_fields": true
+          },
+          "slug": "keepempty-true-stripfields-true",
+          "status": "local-only",
+          "variation": "On a custom literal delimiter, strip field whitespace and preserve empty fields."
+        },
+        {
+          "checks": {
+            "local-nop": "passed",
+            "local-oracle": "passed"
+          },
+          "feature_tests": 4,
+          "instruction_lines": 26,
+          "label": "keep_empty=False, strip_fields=False",
+          "mutants": 2,
+          "mutants_caught": 2,
+          "policy": {
+            "keep_empty": false,
+            "strip_fields": false
+          },
+          "slug": "keepempty-false-stripfields-false",
+          "status": "local-only",
+          "variation": "On a custom literal delimiter, keep field whitespace and discard empty fields."
+        },
+        {
+          "checks": {
+            "local-nop": "passed",
+            "local-oracle": "passed"
+          },
+          "feature_tests": 4,
+          "instruction_lines": 26,
+          "label": "keep_empty=False, strip_fields=True",
+          "mutants": 2,
+          "mutants_caught": 2,
+          "policy": {
+            "keep_empty": false,
+            "strip_fields": true
+          },
+          "slug": "keepempty-false-stripfields-true",
+          "status": "local-only",
+          "variation": "On a custom literal delimiter, strip field whitespace and discard empty fields."
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "all_diagonals_pass": true,
+    "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "elapsed_seconds": 393.0,
+    "families": 5,
+    "mutants_caught": 34,
+    "mutants_total": 34,
+    "ordered_pairs": 44,
+    "ordered_pairs_distinguished": 44,
+    "possible_batches": 384,
+    "seed_sweep": {
+      "distinct_batches": 384,
+      "per_family": {
+        "choice-prefix": {
+          "minimum=2": 1331,
+          "minimum=3": 1412,
+          "minimum=4": 1353
+        },
+        "command-aliases": {
+          "discoverable=False": 2009,
+          "discoverable=True": 2087
+        },
+        "envvar-delimiter": {
+          "keep_empty=False, strip_fields=False": 1003,
+          "keep_empty=False, strip_fields=True": 1046,
+          "keep_empty=True, strip_fields=False": 1044,
+          "keep_empty=True, strip_fields=True": 1003
+        },
+        "grouped-option-help": {
+          "alphabetical=False, options_last=False": 1027,
+          "alphabetical=False, options_last=True": 975,
+          "alphabetical=True, options_last=False": 1048,
+          "alphabetical=True, options_last=True": 1046
+        },
+        "option-relationships": {
+          "relation=all_or_none": 1069,
+          "relation=at_least_one": 1062,
+          "relation=at_most_one": 926,
+          "relation=exactly_one": 1039
+        }
+      },
+      "possible_batches": 384,
+      "seeds": 4096
+    },
+    "variants": 17,
+    "variants_validated": 17
+  }
+}

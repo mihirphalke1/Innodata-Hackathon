@@ -1,0 +1,402 @@
+{
+  "agent": "terminus-2",
+  "attempts_per_task": 1,
+  "by_model": {
+    "gemini/gemini-3.1-flash-lite": {
+      "mean_reward": 0.317,
+      "outcomes": {
+        "broke-build": 2,
+        "broke-regressions": 0,
+        "error": 0,
+        "failed": 0,
+        "partial": 2,
+        "solved": 1
+      },
+      "scored": 5,
+      "solved": 1,
+      "trials": 5
+    },
+    "gemini/gemini-3.5-flash-lite": {
+      "mean_reward": 0.8,
+      "outcomes": {
+        "broke-build": 0,
+        "broke-regressions": 1,
+        "error": 0,
+        "failed": 0,
+        "partial": 0,
+        "solved": 4
+      },
+      "scored": 5,
+      "solved": 4,
+      "trials": 5
+    }
+  },
+  "by_task": {
+    "choice-prefix": {
+      "mean_reward": 0.0,
+      "rewards": {
+        "gemini/gemini-3.1-flash-lite": 0.0,
+        "gemini/gemini-3.5-flash-lite": 0.0
+      },
+      "scored": 2,
+      "solve_rate": 0.0
+    },
+    "command-aliases": {
+      "mean_reward": 0.667,
+      "rewards": {
+        "gemini/gemini-3.1-flash-lite": 0.3333333333333333,
+        "gemini/gemini-3.5-flash-lite": 1.0
+      },
+      "scored": 2,
+      "solve_rate": 0.5
+    },
+    "envvar-delimiter": {
+      "mean_reward": 0.625,
+      "rewards": {
+        "gemini/gemini-3.1-flash-lite": 0.25,
+        "gemini/gemini-3.5-flash-lite": 1.0
+      },
+      "scored": 2,
+      "solve_rate": 0.5
+    },
+    "grouped-option-help": {
+      "mean_reward": 1.0,
+      "rewards": {
+        "gemini/gemini-3.1-flash-lite": 1.0,
+        "gemini/gemini-3.5-flash-lite": 1.0
+      },
+      "scored": 2,
+      "solve_rate": 1.0
+    },
+    "option-relationships": {
+      "mean_reward": 0.5,
+      "rewards": {
+        "gemini/gemini-3.1-flash-lite": 0.0,
+        "gemini/gemini-3.5-flash-lite": 1.0
+      },
+      "scored": 2,
+      "solve_rate": 0.5
+    }
+  },
+  "error_trials_replaced_by_rerun": 3,
+  "harbor": "28.5.1",
+  "max_turns": 50,
+  "models": [
+    "gemini/gemini-3.5-flash-lite",
+    "gemini/gemini-3.1-flash-lite"
+  ],
+  "tasks": [
+    "choice-prefix",
+    "command-aliases",
+    "envvar-delimiter",
+    "grouped-option-help",
+    "option-relationships"
+  ],
+  "trials": [
+    {
+      "agent_finished_at": "2026-12-04T06:29:15.175420Z",
+      "agent_started_at": "2026-12-04T06:27:33.462277Z",
+      "candidate_error": "Candidate source does not import: SyntaxError",
+      "cost_usd": 0.036556950000000005,
+      "exception": "RewardFileNotFoundError",
+      "feature": {
+        "failed": 0,
+        "passed": 0,
+        "skipped": 0,
+        "total": 0
+      },
+      "feature_cases": {},
+      "input_tokens": 234687,
+      "model": "gemini/gemini-3.1-flash-lite",
+      "outcome": "broke-build",
+      "output_tokens": 9945,
+      "regraded": true,
+      "regression_failed": 0,
+      "regressions_broken": [],
+      "reward": 0.0,
+      "task": "choice-prefix",
+      "trial": "choice-prefix__VZrFgGk",
+      "verifier_errors": [
+        "pytest exited 4",
+        "Collected feature outcomes do not match the manifest",
+        "The upstream suite produced no results",
+        "Required regression produced no usable result: tests/test_options.py::test_missing_choice",
+        "Required regression produced no usable result: tests/test_options.py::test_case_insensitive_choice",
+        "Required regression produced no usable result: tests/test_options.py::test_case_insensitive_choice_returned_exactly",
+        "Required regression produced no usable result: tests/test_options.py::test_option_help_preserve_paragraphs"
+      ]
+    },
+    {
+      "agent_finished_at": "2026-12-04T06:30:09.647116Z",
+      "agent_started_at": "2026-12-04T06:29:22.814067Z",
+      "candidate_error": null,
+      "cost_usd": 0.017725699999999997,
+      "exception": null,
+      "feature": {
+        "failed": 2,
+        "passed": 1,
+        "skipped": 0,
+        "total": 3
+      },
+      "feature_cases": {
+        "test_alias_rejects_collisions": "failed",
+        "test_alias_respects_discoverability": "passed",
+        "test_alias_uses_registration_context": "failed"
+      },
+      "input_tokens": 68483,
+      "model": "gemini/gemini-3.1-flash-lite",
+      "outcome": "partial",
+      "output_tokens": 3148,
+      "regraded": false,
+      "regression_failed": 0,
+      "regressions_broken": [],
+      "reward": 0.3333333333333333,
+      "task": "command-aliases",
+      "trial": "command-aliases__Tz9Pypt",
+      "verifier_errors": []
+    },
+    {
+      "agent_finished_at": "2026-12-04T06:31:38.650037Z",
+      "agent_started_at": "2026-12-04T06:30:21.436317Z",
+      "candidate_error": null,
+      "cost_usd": 0.024462025000000002,
+      "exception": null,
+      "feature": {
+        "failed": 3,
+        "passed": 1,
+        "skipped": 0,
+        "total": 4
+      },
+      "feature_cases": {
+        "test_custom_separator_repeated": "failed",
+        "test_delimiter_absent_and_bad_configuration": "passed",
+        "test_fixed_and_repeated_tuple_groups": "failed",
+        "test_scalar_and_command_line_unchanged": "failed"
+      },
+      "input_tokens": 90127,
+      "model": "gemini/gemini-3.1-flash-lite",
+      "outcome": "partial",
+      "output_tokens": 5238,
+      "regraded": false,
+      "regression_failed": 0,
+      "regressions_broken": [],
+      "reward": 0.25,
+      "task": "envvar-delimiter",
+      "trial": "envvar-delimiter__4rbme5G",
+      "verifier_errors": []
+    },
+    {
+      "agent_finished_at": "2026-12-04T06:34:00.733219Z",
+      "agent_started_at": "2026-12-04T06:31:50.566584Z",
+      "candidate_error": null,
+      "cost_usd": 0.0287439,
+      "exception": null,
+      "feature": {
+        "failed": 0,
+        "passed": 3,
+        "skipped": 0,
+        "total": 3
+      },
+      "feature_cases": {
+        "test_group_invocation": "passed",
+        "test_group_order": "passed",
+        "test_hidden_and_default_sections": "passed"
+      },
+      "input_tokens": 192327,
+      "model": "gemini/gemini-3.1-flash-lite",
+      "outcome": "solved",
+      "output_tokens": 6903,
+      "regraded": false,
+      "regression_failed": 0,
+      "regressions_broken": [],
+      "reward": 1.0,
+      "task": "grouped-option-help",
+      "trial": "grouped-option-help__ST9YMwE",
+      "verifier_errors": []
+    },
+    {
+      "agent_finished_at": "2026-12-04T06:34:57.956911Z",
+      "agent_started_at": "2026-12-04T06:34:13.429948Z",
+      "candidate_error": "Candidate source does not import: IndentationError",
+      "cost_usd": 0.017726699999999998,
+      "exception": "RewardFileNotFoundError",
+      "feature": {
+        "failed": 0,
+        "passed": 0,
+        "skipped": 0,
+        "total": 0
+      },
+      "feature_cases": {},
+      "input_tokens": 66426,
+      "model": "gemini/gemini-3.1-flash-lite",
+      "outcome": "broke-build",
+      "output_tokens": 3790,
+      "regraded": true,
+      "regression_failed": 0,
+      "regressions_broken": [],
+      "reward": 0.0,
+      "task": "option-relationships",
+      "trial": "option-relationships__Wkx5bRg",
+      "verifier_errors": [
+        "pytest exited 4",
+        "Collected feature outcomes do not match the manifest",
+        "The upstream suite produced no results",
+        "Required regression produced no usable result: tests/test_commands.py::test_help_param_priority",
+        "Required regression produced no usable result: tests/test_commands.py::test_default_maps",
+        "Required regression produced no usable result: tests/test_options.py::test_counting",
+        "Required regression produced no usable result: tests/test_options.py::test_multiple_envvar",
+        "Required regression produced no usable result: tests/test_options.py::test_callback_validates_prompt"
+      ]
+    },
+    {
+      "agent_finished_at": "2026-12-04T06:06:35.247446Z",
+      "agent_started_at": "2026-12-04T06:04:30.098485Z",
+      "candidate_error": null,
+      "cost_usd": 0.08031166000000002,
+      "exception": null,
+      "feature": {
+        "failed": 0,
+        "passed": 4,
+        "skipped": 0,
+        "total": 4
+      },
+      "feature_cases": {
+        "test_ambiguous_prefix_lists_matches": "passed",
+        "test_exact_value_beats_prefix": "passed",
+        "test_minimum_prefix_and_opt_out": "passed",
+        "test_unique_normalized_prefix": "passed"
+      },
+      "input_tokens": 423327,
+      "model": "gemini/gemini-3.5-flash-lite",
+      "outcome": "broke-regressions",
+      "output_tokens": 14203,
+      "regraded": false,
+      "regression_failed": 1,
+      "regressions_broken": [
+        "tests/test_info_dict.py::test_parameter[Choice ParamType]"
+      ],
+      "reward": 0.0,
+      "task": "choice-prefix",
+      "trial": "choice-prefix__ijkFjT3",
+      "verifier_errors": []
+    },
+    {
+      "agent_finished_at": "2026-12-04T06:33:34.701473Z",
+      "agent_started_at": "2026-12-04T06:27:29.824463Z",
+      "candidate_error": null,
+      "cost_usd": 0.16296548999999996,
+      "exception": null,
+      "feature": {
+        "failed": 0,
+        "passed": 3,
+        "skipped": 0,
+        "total": 3
+      },
+      "feature_cases": {
+        "test_alias_rejects_collisions": "passed",
+        "test_alias_respects_discoverability": "passed",
+        "test_alias_uses_registration_context": "passed"
+      },
+      "input_tokens": 1164216,
+      "model": "gemini/gemini-3.5-flash-lite",
+      "outcome": "solved",
+      "output_tokens": 30435,
+      "regraded": false,
+      "regression_failed": 0,
+      "regressions_broken": [],
+      "reward": 1.0,
+      "task": "command-aliases",
+      "trial": "command-aliases__33stMRq",
+      "verifier_errors": []
+    },
+    {
+      "agent_finished_at": "2026-12-04T06:37:17.080098Z",
+      "agent_started_at": "2026-12-04T06:33:49.512712Z",
+      "candidate_error": null,
+      "cost_usd": 0.09024577,
+      "exception": null,
+      "feature": {
+        "failed": 0,
+        "passed": 4,
+        "skipped": 0,
+        "total": 4
+      },
+      "feature_cases": {
+        "test_custom_separator_repeated": "passed",
+        "test_delimiter_absent_and_bad_configuration": "passed",
+        "test_fixed_and_repeated_tuple_groups": "passed",
+        "test_scalar_and_command_line_unchanged": "passed"
+      },
+      "input_tokens": 673333,
+      "model": "gemini/gemini-3.5-flash-lite",
+      "outcome": "solved",
+      "output_tokens": 17179,
+      "regraded": false,
+      "regression_failed": 0,
+      "regressions_broken": [],
+      "reward": 1.0,
+      "task": "envvar-delimiter",
+      "trial": "envvar-delimiter__Y32r3rC",
+      "verifier_errors": []
+    },
+    {
+      "agent_finished_at": "2026-12-04T06:42:57.506228Z",
+      "agent_started_at": "2026-12-04T06:37:29.415248Z",
+      "candidate_error": null,
+      "cost_usd": 0.11811373,
+      "exception": null,
+      "feature": {
+        "failed": 0,
+        "passed": 3,
+        "skipped": 0,
+        "total": 3
+      },
+      "feature_cases": {
+        "test_group_invocation": "passed",
+        "test_group_order": "passed",
+        "test_hidden_and_default_sections": "passed"
+      },
+      "input_tokens": 1023885,
+      "model": "gemini/gemini-3.5-flash-lite",
+      "outcome": "solved",
+      "output_tokens": 15175,
+      "regraded": false,
+      "regression_failed": 0,
+      "regressions_broken": [],
+      "reward": 1.0,
+      "task": "grouped-option-help",
+      "trial": "grouped-option-help__drQfYaC",
+      "verifier_errors": []
+    },
+    {
+      "agent_finished_at": "2026-12-04T06:25:51.868158Z",
+      "agent_started_at": "2026-12-04T06:22:15.564032Z",
+      "candidate_error": null,
+      "cost_usd": 0.10420256,
+      "exception": null,
+      "feature": {
+        "failed": 0,
+        "passed": 4,
+        "skipped": 0,
+        "total": 4
+      },
+      "feature_cases": {
+        "test_relationship_honors_sources": "passed",
+        "test_relationship_keeps_help_eager": "passed",
+        "test_relationship_rejects_bad_declarations": "passed",
+        "test_relationship_rejects_selected_values": "passed"
+      },
+      "input_tokens": 828953,
+      "model": "gemini/gemini-3.5-flash-lite",
+      "outcome": "solved",
+      "output_tokens": 17984,
+      "regraded": false,
+      "regression_failed": 0,
+      "regressions_broken": [],
+      "reward": 1.0,
+      "task": "option-relationships",
+      "trial": "option-relationships__KoyHrB8",
+      "verifier_errors": []
+    }
+  ]
+}

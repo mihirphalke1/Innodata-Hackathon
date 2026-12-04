@@ -131,7 +131,45 @@ def run(repo, tests, regression_root):
     }
 
 
+def candidate_import_error(repo, tests):
+    """Score a candidate whose package no longer imports as a failed attempt, not an infrastructure error.
+
+    The unchanged baseline and the reference patch always import, so this never changes NOP or
+    Oracle. Without it, a syntax error left by an agent would block pytest collection and produce
+    no reward, which Harbor treats as an environment crash.
+    """
+    source = repo / "src"
+    if not (source / "click" / "__init__.py").is_file():
+        return None
+    env = {**os.environ, "PYTHONPATH": str(source), "PYTHONDONTWRITEBYTECODE": "1"}
+    probe = subprocess.run(
+        [sys.executable, "-c", "import click, click.core, click.types, click.testing"],
+        capture_output=True, text=True, timeout=60, env=env, cwd=str(repo), check=False,
+    )
+    if probe.returncode == 0:
+        return None
+    lines = [line for line in probe.stderr.strip().splitlines() if line.strip()]
+    detail = lines[-1] if lines else "import failed"
+    prefix = f"tests/{FEATURE_FILE}::"
+    feature_cases = {
+        node_id.removeprefix(prefix): "failed" for node_id in load_manifest(tests / "fail_to_pass.json")
+    }
+    return {
+        "pytest_exit": None,
+        "candidate_error": f"Candidate source does not import: {detail}",
+        "feature": counts(feature_cases),
+        "regression": counts({}),
+        "feature_cases": feature_cases,
+        "regression_manifest": {},
+        "errors": [],
+        "reward": 0.0,
+    }
+
+
 def verify(repo, tests, baseline_commit):
+    broken = candidate_import_error(repo, tests)
+    if broken is not None:
+        return broken
     if baseline_commit is None:
         return run(repo, tests, repo)
     if not re.fullmatch(r"[0-9a-f]{40}", baseline_commit):

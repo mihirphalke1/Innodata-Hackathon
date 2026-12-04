@@ -14,4 +14,7 @@
 | J1 | Judge reviewer | Read only | Conservative, evidence-led build assessment | Done |
 | S1 | Submission producer and lead | submission/ | Official deck, live pitch, demo, archive and evidence | Done |
 | G6 | Lead | docs/build/STATE.md, README and Git | Verify all deliverables and create authorized local commit | Complete locally |
+| V1 | Lead (Claude Code) | taskfoundry/recipes_*.py, families.py, variation.py | 17 variants pass all gates; 44/44 cross-policy pairs | Done |
+| E1 | Lead (Claude Code) | taskfoundry/agent_eval.py | Terminus-2 evaluation with containers offline | Done: 10 scored trials, two models |
+| S2 | Lead (Claude Code) | submission/, docs/ | Seeds 42 and 25 rebuilt with Harbor, docs, decks, video, bundle | Done locally |
 | H1 | Registered entrant | Organizer portal and cover | Confirm registered roster, portal cutoff and upload fields | Pending external handoff |

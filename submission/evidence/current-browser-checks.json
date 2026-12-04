@@ -1,6 +1,6 @@
 {
-  "chromium": "145.0.7632.6",
-  "run_id": "77dacb5b82fd",
+  "chromium": "148.0.7778.96",
+  "run_id": "3fda01f27160",
   "checks": [
     "invalid seed rejected",
     "cross-origin request rejected",
@@ -15,5 +15,5 @@
     "no uncaught browser errors"
   ],
   "mode": "local",
-  "seed": 5
+  "seed": 25
 }
