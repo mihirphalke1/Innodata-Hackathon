@@ -50,3 +50,10 @@ The shipped browser-triggered Harbor run is seed 42, run `eab4b208680f`. See the
 - Extracted seed 42's Choice package and replayed it directly in Harbor. It earned 1.0 and produced the same package checksum as its primary Oracle trial. The independent source-only candidate also earned 1.0 with all four withheld cases and 2,434 upstream passes in Docker.
 - Both revised PowerPoints were rendered and validated. The updated slides report the alternate-seed reproduction, the post-hoc mutation comparison, and the one-task pilot.
 - Reran the updated workbench with seed 5 in Chromium. The current server completed its local suite, displayed the checks and verifier logs, and provided working task and batch downloads at desktop and mobile sizes. The full native Harbor evidence remains in the two release archives.
+
+## AI factory final run, Dec 4–5
+
+- `python3 -m taskfoundry factory --seed 42 --target 15 --max-candidates 70 --workers 4 --harbor` ran to completion: 38 proposed, 15 accepted, 23 rejected with recorded reasons, 84 repairs, 176 model calls in 48 minutes. All 15 tasks: local and Harbor NOP 0.0, Oracle 1.0, 2,434 upstream passes in Harbor, 2/2 mutants caught, charter passed.
+- Docker replay (`docker run --rm taskfoundry`, python:3.12.2-slim): status identical, 15/15 archives byte-identical, 176 calls, prompt_drift 13 (no drifted candidate was accepted). Mac replay: 15/15 identical, drift 4. Causes are recorded in `submission/evidence/ai-replay.json`.
+- The Docker image runs Click's suite at 2,434 passed, the same as the recording machine. This needed `less` and the installed baseline package.
+- `pytest tests`: 27 passed. ruff: clean. Screenshots and the 20-slide deck were checked visually.

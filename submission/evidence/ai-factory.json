@@ -1,0 +1,1068 @@
+{
+  "seed": 42,
+  "model": "gemini/gemini-3.5-flash-lite",
+  "prompt_version": "taskfoundry-ai-4",
+  "areas": "discovered",
+  "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "stats": {
+    "acceptance_rate": 0.395,
+    "accepted": 15,
+    "charter_blocks": 0,
+    "elapsed_seconds": 2852.9,
+    "input_tokens": 2929186,
+    "model_calls": 176,
+    "output_tokens": 296359,
+    "proposed": 38,
+    "rejected": 23,
+    "repairs": 84
+  },
+  "tasks": [
+    {
+      "id": "add-forbidden-choices-validation-rule-to-choice",
+      "title": "Add forbidden choices validation rule to Choice type",
+      "area": "Choice (types)",
+      "category": "output",
+      "candidate": "c03",
+      "attempts": 2,
+      "rewards": {
+        "local-nop": 0.0,
+        "local-oracle": 1.0,
+        "harbor-nop": 0.0,
+        "harbor-oracle": 1.0
+      },
+      "mutants_caught": 2,
+      "mutants": 2,
+      "charter": {
+        "attack_surface_added": [],
+        "category": "output",
+        "determinism": {
+          "hash_seeds": [
+            "1",
+            "2",
+            "3"
+          ],
+          "orders": [
+            "forward",
+            "reversed",
+            "shuffled"
+          ],
+          "runs": 3,
+          "stable": 3
+        },
+        "fence_violations": [],
+        "required_mutant": null,
+        "review": {
+          "bug_fix": false,
+          "reason": "The task asks to add a clear, well-specified optional feature (forbidden choices validation rule) to click.Choice using public APIs.",
+          "vulnerability": false
+        },
+        "test_lint": [],
+        "upstream": {
+          "passed": [],
+          "total": 4
+        },
+        "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+      }
+    },
+    {
+      "id": "add-input-normalization-rule-mapping-via-aliases",
+      "title": "Add input normalization rule mapping via aliases to ParamType",
+      "area": "ParamType (types)",
+      "category": "developer-experience",
+      "candidate": "c04",
+      "attempts": 3,
+      "rewards": {
+        "local-nop": 0.0,
+        "local-oracle": 1.0,
+        "harbor-nop": 0.0,
+        "harbor-oracle": 1.0
+      },
+      "mutants_caught": 2,
+      "mutants": 2,
+      "charter": {
+        "attack_surface_added": [],
+        "category": "developer-experience",
+        "determinism": {
+          "hash_seeds": [
+            "1",
+            "2",
+            "3"
+          ],
+          "orders": [
+            "forward",
+            "reversed",
+            "shuffled"
+          ],
+          "runs": 3,
+          "stable": 3
+        },
+        "fence_violations": [],
+        "required_mutant": null,
+        "review": {
+          "bug_fix": false,
+          "reason": "The task asks for a realistic, opt-in feature adding input normalization aliases to ParamType via a new argument.",
+          "vulnerability": false
+        },
+        "test_lint": [],
+        "upstream": {
+          "passed": [],
+          "total": 4
+        },
+        "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+      }
+    },
+    {
+      "id": "add-completion-item-deduplication-filter-option",
+      "title": "Add completion item deduplication filter option to ShellComplete",
+      "area": "ShellComplete (shell_completion)",
+      "category": "performance",
+      "candidate": "c06",
+      "attempts": 4,
+      "rewards": {
+        "local-nop": 0.0,
+        "local-oracle": 1.0,
+        "harbor-nop": 0.0,
+        "harbor-oracle": 1.0
+      },
+      "mutants_caught": 2,
+      "mutants": 2,
+      "charter": {
+        "attack_surface_added": [],
+        "category": "performance",
+        "determinism": {
+          "hash_seeds": [
+            "1",
+            "2",
+            "3"
+          ],
+          "orders": [
+            "forward",
+            "reversed",
+            "shuffled"
+          ],
+          "runs": 3,
+          "stable": 3
+        },
+        "fence_violations": [],
+        "required_mutant": "redundant-work",
+        "review": {
+          "bug_fix": false,
+          "reason": "The task asks for a realistic and well-defined opt-in feature addition to ShellComplete, but tests implementation details not required by the instruction.",
+          "vulnerability": false
+        },
+        "test_lint": [],
+        "upstream": {
+          "passed": [],
+          "total": 4
+        },
+        "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+      }
+    },
+    {
+      "id": "add-input-sanitization-hooks-and-validation-rule",
+      "title": "Add input sanitization hooks and validation rules to ParamType",
+      "area": "types.py",
+      "category": "extensibility",
+      "candidate": "c07",
+      "attempts": 1,
+      "rewards": {
+        "local-nop": 0.0,
+        "local-oracle": 1.0,
+        "harbor-nop": 0.0,
+        "harbor-oracle": 1.0
+      },
+      "mutants_caught": 2,
+      "mutants": 2,
+      "charter": {
+        "attack_surface_added": [],
+        "category": "extensibility",
+        "determinism": {
+          "hash_seeds": [
+            "1",
+            "2",
+            "3"
+          ],
+          "orders": [
+            "forward",
+            "reversed",
+            "shuffled"
+          ],
+          "runs": 3,
+          "stable": 3
+        },
+        "fence_violations": [],
+        "required_mutant": null,
+        "review": {
+          "bug_fix": false,
+          "reason": "The task introduces a clean, well-specified opt-in validation and sanitization feature to ParamType with fully documented requirements and matching test coverage.",
+          "vulnerability": false
+        },
+        "test_lint": [],
+        "upstream": {
+          "passed": [],
+          "total": 4
+        },
+        "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+      }
+    },
+    {
+      "id": "add-secure-version-option-decorator-with-strict",
+      "title": "Add secure version option decorator with strict formatting and sanitization",
+      "area": "decorators.py",
+      "category": "security-hardening",
+      "candidate": "c11",
+      "attempts": 2,
+      "rewards": {
+        "local-nop": 0.0,
+        "local-oracle": 1.0,
+        "harbor-nop": 0.0,
+        "harbor-oracle": 1.0
+      },
+      "mutants_caught": 2,
+      "mutants": 2,
+      "charter": {
+        "attack_surface_added": [],
+        "category": "security-hardening",
+        "determinism": {
+          "hash_seeds": [
+            "1",
+            "2",
+            "3"
+          ],
+          "orders": [
+            "forward",
+            "reversed",
+            "shuffled"
+          ],
+          "runs": 3,
+          "stable": 3
+        },
+        "fence_violations": [],
+        "required_mutant": "fail-open",
+        "review": {
+          "bug_fix": false,
+          "reason": "The task asks to add a new secure feature option to version_option with specific validation behaviors that are not fully detailed in the instructions relative to the assertions.",
+          "vulnerability": false
+        },
+        "test_lint": [],
+        "upstream": {
+          "passed": [],
+          "total": 4
+        },
+        "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+      }
+    },
+    {
+      "id": "add-lazy-evaluation-for-default-value-factories",
+      "title": "Add lazy evaluation for default value factories in click.prompt",
+      "area": "termui.py",
+      "category": "performance",
+      "candidate": "c12",
+      "attempts": 1,
+      "rewards": {
+        "local-nop": 0.0,
+        "local-oracle": 1.0,
+        "harbor-nop": 0.0,
+        "harbor-oracle": 1.0
+      },
+      "mutants_caught": 2,
+      "mutants": 2,
+      "charter": {
+        "attack_surface_added": [],
+        "category": "performance",
+        "determinism": {
+          "hash_seeds": [
+            "1",
+            "2",
+            "3"
+          ],
+          "orders": [
+            "forward",
+            "reversed",
+            "shuffled"
+          ],
+          "runs": 3,
+          "stable": 3
+        },
+        "fence_violations": [],
+        "required_mutant": "redundant-work",
+        "review": {
+          "bug_fix": false,
+          "reason": "The task cleanly specifies a new feature (`default_factory` for `click.prompt`) with unambiguous requirements and test cases that interact solely through the public API.",
+          "vulnerability": false
+        },
+        "test_lint": [],
+        "upstream": {
+          "passed": [],
+          "total": 4
+        },
+        "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+      }
+    },
+    {
+      "id": "add-strict-value-validation-range-and-regex-patt",
+      "title": "Add strict value validation range and regex pattern rules to Option",
+      "area": "Option (core)",
+      "category": "behaviour",
+      "candidate": "c14",
+      "attempts": 4,
+      "rewards": {
+        "local-nop": 0.0,
+        "local-oracle": 1.0,
+        "harbor-nop": 0.0,
+        "harbor-oracle": 1.0
+      },
+      "mutants_caught": 2,
+      "mutants": 2,
+      "charter": {
+        "attack_surface_added": [],
+        "category": "behaviour",
+        "determinism": {
+          "hash_seeds": [
+            "1",
+            "2",
+            "3"
+          ],
+          "orders": [
+            "forward",
+            "reversed",
+            "shuffled"
+          ],
+          "runs": 3,
+          "stable": 3
+        },
+        "fence_violations": [],
+        "required_mutant": null,
+        "review": {
+          "bug_fix": false,
+          "reason": "The task introduces a well-scoped new feature for validation rules in Click options, but fails to fully specify the expected error message substrings tested by the hidden tests.",
+          "vulnerability": false
+        },
+        "test_lint": [],
+        "upstream": {
+          "passed": [],
+          "total": 4
+        },
+        "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+      }
+    },
+    {
+      "id": "add-default-command-execution-fallback-to-group",
+      "title": "Add default command execution fallback to Group",
+      "area": "Group (core)",
+      "category": "output",
+      "candidate": "c15",
+      "attempts": 3,
+      "rewards": {
+        "local-nop": 0.0,
+        "local-oracle": 1.0,
+        "harbor-nop": 0.0,
+        "harbor-oracle": 1.0
+      },
+      "mutants_caught": 2,
+      "mutants": 2,
+      "charter": {
+        "attack_surface_added": [],
+        "category": "output",
+        "determinism": {
+          "hash_seeds": [
+            "1",
+            "2",
+            "3"
+          ],
+          "orders": [
+            "forward",
+            "reversed",
+            "shuffled"
+          ],
+          "runs": 3,
+          "stable": 3
+        },
+        "fence_violations": [],
+        "required_mutant": null,
+        "review": {
+          "bug_fix": false,
+          "reason": "The task asks for a well-scoped new feature on Click's Group class, but leaves out key behavioral details regarding option parsing interaction and string-based command lookup.",
+          "vulnerability": false
+        },
+        "test_lint": [],
+        "upstream": {
+          "passed": [],
+          "total": 4
+        },
+        "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+      }
+    },
+    {
+      "id": "add-lazy-caching-of-parameter-default-values-to",
+      "title": "Add lazy caching of parameter default values to Command",
+      "area": "Command (core)",
+      "category": "performance",
+      "candidate": "c17",
+      "attempts": 3,
+      "rewards": {
+        "local-nop": 0.0,
+        "local-oracle": 1.0,
+        "harbor-nop": 0.0,
+        "harbor-oracle": 1.0
+      },
+      "mutants_caught": 2,
+      "mutants": 2,
+      "charter": {
+        "attack_surface_added": [],
+        "category": "performance",
+        "determinism": {
+          "hash_seeds": [
+            "1",
+            "2",
+            "3"
+          ],
+          "orders": [
+            "forward",
+            "reversed",
+            "shuffled"
+          ],
+          "runs": 3,
+          "stable": 3
+        },
+        "fence_violations": [],
+        "required_mutant": "redundant-work",
+        "review": {
+          "bug_fix": false,
+          "reason": "The task specifies a clear opt-in feature for parameter default caching, but the hidden tests introduce specific internal API calls and side-effect assumptions not fully detailed in the instruction requirements.",
+          "vulnerability": false
+        },
+        "test_lint": [],
+        "upstream": {
+          "passed": [],
+          "total": 4
+        },
+        "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+      }
+    },
+    {
+      "id": "add-context-level-parameter-value-resolution-hoo",
+      "title": "Add context-level parameter value resolution hook",
+      "area": "Context (core)",
+      "category": "extensibility",
+      "candidate": "c18",
+      "attempts": 3,
+      "rewards": {
+        "local-nop": 0.0,
+        "local-oracle": 1.0,
+        "harbor-nop": 0.0,
+        "harbor-oracle": 1.0
+      },
+      "mutants_caught": 2,
+      "mutants": 2,
+      "charter": {
+        "attack_surface_added": [],
+        "category": "extensibility",
+        "determinism": {
+          "hash_seeds": [
+            "1",
+            "2",
+            "3"
+          ],
+          "orders": [
+            "forward",
+            "reversed",
+            "shuffled"
+          ],
+          "runs": 3,
+          "stable": 3
+        },
+        "fence_violations": [],
+        "required_mutant": null,
+        "review": {
+          "bug_fix": false,
+          "reason": "The task asks to introduce a new opt-in context-level parameter value resolution hook feature that is fully specified and tested using public Click APIs and testing utilities.",
+          "vulnerability": false
+        },
+        "test_lint": [],
+        "upstream": {
+          "passed": [],
+          "total": 4
+        },
+        "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+      }
+    },
+    {
+      "id": "add-path-type-filter-hook-and-allowlist-denylist",
+      "title": "Add path type filter hook and allowlist/denylist validation rules to Path type",
+      "area": "Path (types)",
+      "category": "extensibility",
+      "candidate": "c24",
+      "attempts": 3,
+      "rewards": {
+        "local-nop": 0.0,
+        "local-oracle": 1.0,
+        "harbor-nop": 0.0,
+        "harbor-oracle": 1.0
+      },
+      "mutants_caught": 2,
+      "mutants": 2,
+      "charter": {
+        "attack_surface_added": [],
+        "category": "extensibility",
+        "determinism": {
+          "hash_seeds": [
+            "1",
+            "2",
+            "3"
+          ],
+          "orders": [
+            "forward",
+            "reversed",
+            "shuffled"
+          ],
+          "runs": 3,
+          "stable": 3
+        },
+        "fence_violations": [],
+        "required_mutant": null,
+        "review": {
+          "bug_fix": false,
+          "reason": "The task is a well-scoped, realistic feature addition to click.Path, but the hidden tests assert specific error message substrings that were not specified in the instruction.",
+          "vulnerability": false
+        },
+        "test_lint": [],
+        "upstream": {
+          "passed": [],
+          "total": 5
+        },
+        "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+      }
+    },
+    {
+      "id": "add-post-processing-value-transform-hook-and-mod",
+      "title": "Add post-processing value transform hook and modifier rules to Option",
+      "area": "Option (core)",
+      "category": "extensibility",
+      "candidate": "c30",
+      "attempts": 2,
+      "rewards": {
+        "local-nop": 0.0,
+        "local-oracle": 1.0,
+        "harbor-nop": 0.0,
+        "harbor-oracle": 1.0
+      },
+      "mutants_caught": 2,
+      "mutants": 2,
+      "charter": {
+        "attack_surface_added": [],
+        "category": "extensibility",
+        "determinism": {
+          "hash_seeds": [
+            "1",
+            "2",
+            "3"
+          ],
+          "orders": [
+            "forward",
+            "reversed",
+            "shuffled"
+          ],
+          "runs": 3,
+          "stable": 3
+        },
+        "fence_violations": [],
+        "required_mutant": null,
+        "review": {
+          "bug_fix": false,
+          "reason": "The task asks for a well-scoped, opt-in feature on click.Option that is fully specified and tested using public APIs.",
+          "vulnerability": false
+        },
+        "test_lint": [],
+        "upstream": {
+          "passed": [],
+          "total": 5
+        },
+        "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+      }
+    },
+    {
+      "id": "add-output-filter-parameter-to-clirunner-invoke",
+      "title": "Add output_filter parameter to CliRunner.invoke",
+      "area": "CliRunner (testing)",
+      "category": "output",
+      "candidate": "c32",
+      "attempts": 1,
+      "rewards": {
+        "local-nop": 0.0,
+        "local-oracle": 1.0,
+        "harbor-nop": 0.0,
+        "harbor-oracle": 1.0
+      },
+      "mutants_caught": 2,
+      "mutants": 2,
+      "charter": {
+        "attack_surface_added": [],
+        "category": "output",
+        "determinism": {
+          "hash_seeds": [
+            "1",
+            "2",
+            "3"
+          ],
+          "orders": [
+            "forward",
+            "reversed",
+            "shuffled"
+          ],
+          "runs": 3,
+          "stable": 3
+        },
+        "fence_violations": [],
+        "required_mutant": null,
+        "review": {
+          "bug_fix": false,
+          "reason": "The task asks to add a well-scoped opt-in feature (output_filter parameter) to CliRunner with clear requirements and corresponding tests.",
+          "vulnerability": false
+        },
+        "test_lint": [],
+        "upstream": {
+          "passed": [],
+          "total": 4
+        },
+        "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+      }
+    },
+    {
+      "id": "add-fallback-choice-mapping-and-default-substitu",
+      "title": "Add fallback choice mapping and default substitution to Choice type",
+      "area": "Choice (types)",
+      "category": "extensibility",
+      "candidate": "c35",
+      "attempts": 2,
+      "rewards": {
+        "local-nop": 0.0,
+        "local-oracle": 1.0,
+        "harbor-nop": 0.0,
+        "harbor-oracle": 1.0
+      },
+      "mutants_caught": 2,
+      "mutants": 2,
+      "charter": {
+        "attack_surface_added": [],
+        "category": "extensibility",
+        "determinism": {
+          "hash_seeds": [
+            "1",
+            "2",
+            "3"
+          ],
+          "orders": [
+            "forward",
+            "reversed",
+            "shuffled"
+          ],
+          "runs": 3,
+          "stable": 3
+        },
+        "fence_violations": [],
+        "required_mutant": null,
+        "review": {
+          "bug_fix": false,
+          "reason": "The task asks for a well-defined, opt-in feature to add fallback mappings and a default fallback value to click.Choice, which is fully specified in the instructions and tested using public APIs.",
+          "vulnerability": false
+        },
+        "test_lint": [],
+        "upstream": {
+          "passed": [],
+          "total": 5
+        },
+        "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+      }
+    },
+    {
+      "id": "add-input-normalization-and-alias-mapping-rules",
+      "title": "Add input normalization and alias mapping rules to Argument",
+      "area": "Argument (core)",
+      "category": "output",
+      "candidate": "c37",
+      "attempts": 2,
+      "rewards": {
+        "local-nop": 0.0,
+        "local-oracle": 1.0,
+        "harbor-nop": 0.0,
+        "harbor-oracle": 1.0
+      },
+      "mutants_caught": 2,
+      "mutants": 2,
+      "charter": {
+        "attack_surface_added": [],
+        "category": "output",
+        "determinism": {
+          "hash_seeds": [
+            "1",
+            "2",
+            "3"
+          ],
+          "orders": [
+            "forward",
+            "reversed",
+            "shuffled"
+          ],
+          "runs": 3,
+          "stable": 3
+        },
+        "fence_violations": [],
+        "required_mutant": null,
+        "review": {
+          "bug_fix": false,
+          "reason": "The task clearly specifies adding an optional 'aliases' feature to the Argument class with well-defined normalization behavior before type conversion.",
+          "vulnerability": false
+        },
+        "test_lint": [],
+        "upstream": {
+          "passed": [],
+          "total": 4
+        },
+        "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "id": "c01",
+      "category": "extensibility",
+      "area": "core-command",
+      "title": "Add command description formatting hook and style configuration on Command",
+      "reason": "Rejected after 4 attempts. Last problem: These tests FAIL with the reference edits applied:\n--- test_format_help_calls_format_help_description (full detail) ---\nterminate\n        the application after a call.  If this is not wanted, ``SystemExit``\n        needs to be caught.\n    \n        This method is also available by directly calling the instance of\n        a :class:`Command`.\n    \n        :param args: the arguments that should be used for parsing.  If not\n                     provided, ``sys.argv[1:]`` is used.\n        :param prog_name: the program name that should be used.  By default\n   "
+    },
+    {
+      "id": "c02",
+      "category": "behaviour",
+      "area": "core-context",
+      "title": "Add strict unknown option validation mode on Context",
+      "reason": "Rejected after 4 attempts. Last problem: These tests FAIL with the reference edits applied:\n--- test_strict_unknown_options_context_settings (full detail) ---\n>       assert result.exit_code == 2\nE       assert 1 == 2\nE        +  where 1 = <Result TypeError(\"_OptionParser.__init__() got an unexpected keyword argument 'ignore_unknown_options'\")>.exit_code\n\ntest_taskfoundry_feature.py:25: AssertionError\n--- test_strict_unknown_options_default_false (full detail) ---\n>       assert result.exit_code == 0\nE       assert 1 == 0\nE        +  where 1 = <Result TypeError(\"_OptionParser.__init__() got an"
+    },
+    {
+      "id": "c05",
+      "category": "security-hardening",
+      "area": "core-argument",
+      "title": "Add path traversal protection safeguard to Argument",
+      "reason": "Rejected after 4 attempts. Last problem: These tests FAIL with the reference edits applied:\n--- test_argument_prevent_traversal_nested_dotdot (full detail) ---\n>       assert result.exit_code != 0\nE       assert 0 != 0\nE        +  where 0 = <Result okay>.exit_code\n\ntest_taskfoundry_feature.py:61: AssertionError"
+    },
+    {
+      "id": "c08",
+      "category": "behaviour",
+      "area": "types-path",
+      "title": "Add require_extension filter validation to Path type",
+      "reason": "Rejected after 4 attempts. Last problem: These tests FAIL with the reference edits applied:\n--- test_path_require_extension_normalization (full detail) ---\ntmp_path = PosixPath('pytest-of-user/pytest-0/test_path_require_extension_no0')\n>       assert \"does not have an allowed extension\" in result_err.output\nE       assert 'does not have an allowed extension' in ''\nE        +  where '' = <Result TypeError(\"'str' object is not callable\")>.output\n\ntest_taskfoundry_feature.py:64: AssertionError\n--- test_path_require_extension_sequence (full detail) ---\ntmp_path = PosixPath('pytest-of-user/pytest-0"
+    },
+    {
+      "id": "c09",
+      "category": "output",
+      "area": "shell-completion",
+      "title": "Add completion item prefix filtering rule to ShellComplete",
+      "reason": "Rejected after 4 attempts. Last problem: These tests FAIL with the reference edits applied:\n--- test_shell_complete_prefix_matching_case_sensitive (full detail) ---\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x\u2026>\n>       res = comp.complete()\n              ^^^^^^^^^^^^^^^\n\ntest_taskfoundry_feature.py:72: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <click.shell_completion.ShellComplete object at 0x\u2026>\n\n    def complete(self) -> str:\n        \"\"\"Produce the completion data to send back to the shell."
+    },
+    {
+      "id": "c10",
+      "category": "developer-experience",
+      "area": "exceptions",
+      "title": "Add exit_code attribute and custom exit_code parameter to ClickException",
+      "reason": "Rejected after 4 attempts. Last problem: These tests PASS on unmodified Click, so they do not test the new feature: test_click_exception_subclass_class_attribute"
+    },
+    {
+      "id": "c13",
+      "category": "extensibility",
+      "area": "utils",
+      "title": "Add filename normalization and alias mapping hook to format_filename and open_file utiliti",
+      "reason": "Rejected after 4 attempts. Last problem: Edit 1 search text appears 0 times in src/click/utils.py; it must appear exactly once. It starts with: 'class _LazyFile:'. Copy the lines exactly from the file shown."
+    },
+    {
+      "id": "c16",
+      "category": "developer-experience",
+      "area": "testing-clirunner",
+      "title": "Add auto_assert_exit_code parameter to CliRunner.invoke",
+      "reason": "Rejected after 4 attempts. Last problem: gemini/gemini-3.5-flash-lite returned HTTP 503."
+    },
+    {
+      "id": "c19",
+      "category": "behaviour",
+      "area": "types-choice",
+      "title": "Add fallback choices and fallback handling to Choice type",
+      "reason": "Rejected after 4 attempts. Last problem: Mutant wrong-on-fallback-mode-check breaks Click's own tests; a mutant must be a subtle feature mistake that keeps existing behaviour intact."
+    },
+    {
+      "id": "c20",
+      "category": "output",
+      "area": "types-paramtype",
+      "title": "Add custom error formatting callback or message prefix hook to ParamType",
+      "reason": "Rejected after 4 attempts. Last problem: These tests FAIL with the reference edits applied:\n--- test_param_type_error_formatter_init (full detail) ---\n>       assert result.exit_code != 0\nE       assert 0 != 0\nE        +  where 0 = <Result okay>.exit_code\n\ntest_taskfoundry_feature.py:37: AssertionError\n--- test_param_type_error_formatter_receives_arguments (full detail) ---\n>       assert received[\"value\"] == \"abc\"\nE       AssertionError: assert None == 'abc'\n\ntest_taskfoundry_feature.py:65: AssertionError"
+    },
+    {
+      "id": "c21",
+      "category": "developer-experience",
+      "area": "core-argument",
+      "title": "Add default_from keyword argument and default fallback validation to Argument",
+      "reason": "Rejected after 4 attempts. Last problem: These tests FAIL with the reference edits applied:\n--- test_argument_default_from_basic (full detail) ---\n>       assert result.output.strip() == \"hello -> hello\"\nE       AssertionError: assert 'hello -> None' == 'hello -> hello'\nE         \nE         - hello -> hello\nE         + hello -> None\n\ntest_taskfoundry_feature.py:15: AssertionError\n--- test_argument_default_from_pipeline_conversion (full detail) ---\n>       assert result.output.strip() == \"int: 42\"\nE       AssertionError: assert 'NoneType: None' == 'int: 42'\nE         \nE         - int: 42\nE     "
+    },
+    {
+      "id": "c22",
+      "category": "security-hardening",
+      "area": "shell-completion-shellcomplete",
+      "title": "Add shell completion item transformation hook and sanitization rule to ShellComplete",
+      "reason": "Rejected after 4 attempts. Last problem: These tests FAIL with the reference edits applied:\n--- test_shell_complete_item_transform (full detail) ---\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x\u2026>\n>       res = comp_filter.complete()\n              ^^^^^^^^^^^^^^^^^^^^^^\n\ntest_taskfoundry_feature.py:14: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <click.shell_completion.ShellComplete object at 0x\u2026>\n\n    def complete(self) -> str:\n        \"\"\"Produce the completion data to send back to the shell.\n "
+    },
+    {
+      "id": "c23",
+      "category": "performance",
+      "area": "types",
+      "title": "Add input canonicalization mapping and lazy default value evaluation caching to ParamType",
+      "reason": "Rejected after 4 attempts. Last problem: These tests FAIL with the reference edits applied:\n--- test_canonical_map_non_string_ignored (full detail) ---\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nname = 'IntParamType'\n\n    def __getattr__(name: str) -> object:\n        import warnings\n    \n        if name == \"BaseCommand\":\n            from .core import _BaseCommand\n    \n            warnings.warn(\n                \"'BaseCommand' is deprecated and will be removed in Click 9.0. Use\"\n                \" 'Command' instead.\",\n                DeprecationWarning,\n            "
+    },
+    {
+      "id": "c25",
+      "category": "behaviour",
+      "area": "shell-completion",
+      "title": "Add completion item exclusion filter and type-based restriction rules to ShellComplete",
+      "reason": "Rejected after 4 attempts. Last problem: Mutant wrong-precedence (Apply allowed_types filter before exclude filter) was NOT rejected by test_shell_complete_exclude_and_allowed_types_precedence; strengthen that test or make the mutant a real mistake it catches."
+    },
+    {
+      "id": "c26",
+      "category": "output",
+      "area": "exceptions",
+      "title": "Add error prefix attribute and custom error formatting configuration to ClickException",
+      "reason": "Rejected after 4 attempts. Last problem: Edit 3 search text appears 0 times in src/click/exceptions.py; it must appear exactly once. It starts with: 'if self.ctx is not None:'. Copy the lines exactly from the file shown."
+    },
+    {
+      "id": "c27",
+      "category": "developer-experience",
+      "area": "decorators",
+      "title": "Add confirmation_prompt configuration hook and custom validation message parameter to conf",
+      "reason": "Rejected after 4 attempts. Last problem: Edit 1 search text appears 0 times in src/click/decorators.py; it must appear exactly once. It starts with: 'def confirmation_option(*param_decls: str, **kwargs: t.Any) -> t.Callable[[FC], '. Copy the lines exactly from the file shown."
+    },
+    {
+      "id": "c28",
+      "category": "security-hardening",
+      "area": "termui",
+      "title": "Add terminal control character sanitization hook and filtering rules to click.prompt",
+      "reason": "Rejected after 4 attempts. Last problem: These tests FAIL with the reference edits applied:\n--- test_prompt_sanitize_none_passes (full detail) ---\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x\u2026>\n>       assert result.exit_code == 0\nE       assert 1 == 0\nE        +  where 1 = <Result SystemExit(1)>.exit_code\n\ntest_taskfoundry_feature.py:49: AssertionError\n--- test_prompt_sanitize_strip (full detail) ---\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x\u2026>\n>       assert result.exit_code == 0\nE       assert 1 == 0\nE        +  where 1 = <Result SystemExit(1)>.exit_code\n\ntes"
+    },
+    {
+      "id": "c29",
+      "category": "performance",
+      "area": "utils",
+      "title": "Add filename prefix restriction, suffix validation rules, and caching to format_filename a",
+      "reason": "Stopped: the target number of tasks was already reached."
+    },
+    {
+      "id": "c31",
+      "category": "behaviour",
+      "area": "core-group",
+      "title": "Add required subcommand validation rules to Group",
+      "reason": "Rejected after 4 attempts. Last problem: Mutant wrong-integer-bound (Off by one error in integer require_subcommand validation) was NOT rejected by test_require_subcommand_int_chained_minimum; strengthen that test or make the mutant a real mistake it catches."
+    },
+    {
+      "id": "c33",
+      "category": "security-hardening",
+      "area": "core-command",
+      "title": "Add path traversal protection safeguard and restricted base directory validation to Option",
+      "reason": "Duplicate proposal: it too similar to \u201cAdd path traversal protection safeguard to Argument\u201d."
+    },
+    {
+      "id": "c34",
+      "category": "performance",
+      "area": "core-context",
+      "title": "Add lazy parameter default factory evaluation with context scoping",
+      "reason": "Stopped: the target number of tasks was already reached."
+    },
+    {
+      "id": "c36",
+      "category": "behaviour",
+      "area": "types-paramtype",
+      "title": "Add custom validation error message template and transformer hook to ParamType",
+      "reason": "Rejected after 4 attempts. Last problem: These tests FAIL with the reference edits applied:\nTASKFOUNDRY_RESULT={\"candidate_error\": \"Candidate source does not import: SyntaxError: unterminated string literal (detected at line 1100)\", \"errors\": [], \"feature\": {\"failed\": 4, \"passed\": 0, \"skipped\": 0, \"total\": 4}, \"feature_cases\": {\"test_param_type_combined_template_and_transformer\": \"failed\", \"test_param_type_error_template_callable\": \"failed\", \"test_param_type_error_template_string\": \"failed\", \"test_param_type_value_transformer\": \"failed\"}, \"pytest_exit\": null, \"regression\": {\"failed\": 0, \"passe"
+    },
+    {
+      "id": "c38",
+      "category": "developer-experience",
+      "area": "shell-completion-shellcomplete",
+      "title": "Add completion item deduplication strategy and collision policy to ShellComplete",
+      "reason": "Rejected after 4 attempts. Last problem: These tests do not pass reliably when run alone, in a different order or with a different hash seed: test_shell_complete_deduplicate_bool, test_shell_complete_deduplicate_first, test_shell_complete_deduplicate_last, test_shell_complete_function_deduplicate. Make each test independent and deterministic."
+    }
+  ],
+  "areas_discovered": [
+    {
+      "files": [
+        "src/click/decorators.py"
+      ],
+      "id": "decorators",
+      "tests": [
+        "tests/test_options.py",
+        "tests/test_arguments.py"
+      ],
+      "title": "decorators.py"
+    },
+    {
+      "files": [
+        "src/click/termui.py"
+      ],
+      "id": "termui",
+      "tests": [
+        "tests/test_termui.py",
+        "tests/test_utils/test_prompt.py"
+      ],
+      "title": "termui.py"
+    },
+    {
+      "files": [
+        "src/click/utils.py"
+      ],
+      "id": "utils",
+      "tests": [
+        "tests/test_options.py",
+        "tests/test_testing.py"
+      ],
+      "title": "utils.py"
+    },
+    {
+      "files": [
+        "src/click/core.py"
+      ],
+      "id": "core-option",
+      "tests": [
+        "tests/test_options.py",
+        "tests/test_shell_completion.py"
+      ],
+      "title": "Option (core)"
+    },
+    {
+      "files": [
+        "src/click/core.py"
+      ],
+      "id": "core-group",
+      "tests": [
+        "tests/test_options.py",
+        "tests/test_commands.py"
+      ],
+      "title": "Group (core)"
+    },
+    {
+      "files": [
+        "src/click/testing.py"
+      ],
+      "id": "testing-clirunner",
+      "tests": [
+        "tests/test_testing.py",
+        "tests/test_stream_lifecycle.py"
+      ],
+      "title": "CliRunner (testing)"
+    },
+    {
+      "files": [
+        "src/click/core.py"
+      ],
+      "id": "core-command",
+      "tests": [
+        "tests/test_shell_completion.py",
+        "tests/test_options.py"
+      ],
+      "title": "Command (core)"
+    },
+    {
+      "files": [
+        "src/click/core.py"
+      ],
+      "id": "core-context",
+      "tests": [
+        "tests/test_context.py",
+        "tests/test_options.py"
+      ],
+      "title": "Context (core)"
+    },
+    {
+      "files": [
+        "src/click/types.py"
+      ],
+      "id": "types-choice",
+      "tests": [
+        "tests/test_shell_completion.py",
+        "tests/test_basic.py"
+      ],
+      "title": "Choice (types)"
+    },
+    {
+      "files": [
+        "src/click/types.py"
+      ],
+      "id": "types-paramtype",
+      "tests": [
+        "tests/test_info_dict.py",
+        "tests/test_termui.py"
+      ],
+      "title": "ParamType (types)"
+    },
+    {
+      "files": [
+        "src/click/core.py"
+      ],
+      "id": "core-argument",
+      "tests": [
+        "tests/test_shell_completion.py",
+        "tests/test_options.py"
+      ],
+      "title": "Argument (core)"
+    },
+    {
+      "files": [
+        "src/click/shell_completion.py"
+      ],
+      "id": "shell-completion-shellcomplete",
+      "tests": [
+        "tests/test_defaults.py",
+        "tests/test_shell_completion.py"
+      ],
+      "title": "ShellComplete (shell_completion)"
+    },
+    {
+      "files": [
+        "src/click/types.py"
+      ],
+      "id": "types",
+      "tests": [
+        "tests/test_types/test_IntRange.py",
+        "tests/test_info_dict.py"
+      ],
+      "title": "types.py"
+    },
+    {
+      "files": [
+        "src/click/types.py"
+      ],
+      "id": "types-path",
+      "tests": [
+        "tests/test_types/test_Path.py",
+        "tests/test_shell_completion.py"
+      ],
+      "title": "Path (types)"
+    },
+    {
+      "files": [
+        "src/click/shell_completion.py"
+      ],
+      "id": "shell-completion",
+      "tests": [
+        "tests/test_shell_completion.py",
+        "tests/test_parser.py"
+      ],
+      "title": "shell_completion.py"
+    },
+    {
+      "files": [
+        "src/click/exceptions.py"
+      ],
+      "id": "exceptions",
+      "tests": [
+        "tests/test_termui.py",
+        "tests/test_abort_interrupt.py"
+      ],
+      "title": "exceptions.py"
+    }
+  ]
+}

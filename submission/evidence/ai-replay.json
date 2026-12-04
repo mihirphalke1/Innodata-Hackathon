@@ -1,0 +1,24 @@
+{
+  "status": "identical",
+  "seed": 42,
+  "target": 15,
+  "model": "gemini/gemini-3.5-flash-lite",
+  "model_calls": 176,
+  "tasks": 15,
+  "expected": 15,
+  "identical": 15,
+  "gates": "completed",
+  "prompt_drift": 13,
+  "where": "docker run --rm taskfoundry (python:3.12.2-slim, Linux)",
+  "recording_machine": {
+    "status": "identical",
+    "identical": 15,
+    "prompt_drift": 4
+  },
+  "drift_explained": [
+    "c29, c34: in flight when the target was reached and stopped; a replay does not stop them at the same moment, so they go one step further (both machines).",
+    "c22: Python's own file paths differ in length between macOS and Linux, which moves where a long failure excerpt is cut (Docker only).",
+    "c36: Click skips one upstream test on macOS, so a broken-test count reads 95 on macOS and 96 on Linux (Docker only).",
+    "None of these candidates was accepted; every task archive is byte-identical."
+  ]
+}

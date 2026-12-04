@@ -9,8 +9,8 @@ TaskFoundry reads [pallets/click](https://github.com/pallets/click) at a pinned 
 |---|---|
 | **Input** | A clean Click 8.5.1 checkout (`cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`), a seed, and how many tasks you want |
 | **Output** | That many Harbor 0.25 task packages (requirements, reference patch, hidden tests, Docker environment) plus validation evidence for each |
-| **Showcase run** | {{PROPOSED}} model proposals → **{{ACCEPTED}} tasks** that passed every gate and Harbor; {{REJECTED}} rejected with the reason recorded; {{REPAIRS}} automatic repairs; {{CALLS}} model calls in {{MINUTES}} minutes |
-| **Proof per task** | NOP 0.0 and Oracle 1.0 locally and in Docker; Click's {{UPSTREAM}} upstream tests green; two planted mutants caught; capability fence, determinism and upstream-novelty checks passed |
+| **Showcase run** | 38 model proposals → **15 tasks** that passed every gate and Harbor; 23 rejected with the reason recorded; 84 automatic repairs; 176 model calls in 48 minutes |
+| **Proof per task** | NOP 0.0 and Oracle 1.0 locally and in Docker; Click's 2,434 upstream tests green; two planted mutants caught; capability fence, determinism and upstream-novelty checks passed |
 | **Reproducible** | Every model answer is recorded with its prompt hash: `python -m taskfoundry replay` rebuilds the run offline, byte for byte |
 | **Second engine** | A library of 17 hand-verified recipe variants (5 families, 384 batches) that needs no model, used as a control and to measure variation |
 

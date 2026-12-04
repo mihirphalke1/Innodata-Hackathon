@@ -296,11 +296,12 @@ def main():
             hold(start, scenes[13]["seconds"])
 
             page.set_content(terminal_html([
-                ("python3 -m taskfoundry replay --out runs/replay", [
+                ("docker build -t taskfoundry . && docker run --rm taskfoundry", [
                     f"status                               {replay['status']}",
                     f"model calls served from the ledger   {replay['model_calls']}",
                     f"tasks rebuilt, every gate re-run     {replay['tasks']}",
                     f"byte-identical task archives         {replay['identical']}/{replay['expected']}",
+                    f"prompt drift (none accepted)         {replay.get('prompt_drift', 0)}",
                  ]),
                 ("python3 scripts/audit_batch.py submission/taskfoundry-seed-42.zip",
                  ["status            ok · hashes, base commit, Harbor rewards and mutants checked"]),

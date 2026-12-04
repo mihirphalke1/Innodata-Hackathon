@@ -62,6 +62,11 @@ function make(tag, className = "", value) {
   return element;
 }
 
+// Recorded run text is part of replayed prompts, so its wording is fixed; tidy it only for display.
+function readable(text) {
+  return text ? text.replace(/\bit too similar\b/g, "it is too similar") : text;
+}
+
 function setText(element, value) {
   if (element.textContent !== value) element.textContent = value;
 }
@@ -498,7 +503,7 @@ function renderHistory(task, candidate) {
     // A repair quotes the failure it fixes; that text is already shown in the entry above.
     const fixing = entry.step === "repairing" && entry.detail?.startsWith("Fixing: ") ? entry.detail.slice(8) : "";
     const repeats = fixing.length > 40 && previous.startsWith(fixing.slice(0, 200));
-    item.append(make("p", "", repeats ? "Sent the failure above back to the model, which rewrote the task." : entry.detail));
+    item.append(make("p", "", repeats ? "Sent the failure above back to the model, which rewrote the task." : readable(entry.detail)));
     previous = entry.detail || "";
     list.append(item);
   }
@@ -563,7 +568,7 @@ function renderFloor() {
       const tone = {accepted: "passed", rejected: "failed", interrupted: "interrupted"}[candidate.status] || "running";
       head.append(statusLabel(tone, candidateNames[candidate.status] || candidate.status));
       item.append(head, make("p", "candidate-title", candidate.title));
-      const last = candidate.reason || candidate.log?.at(-1)?.detail;
+      const last = readable(candidate.reason || candidate.log?.at(-1)?.detail);
       if (last) item.append(make("p", "candidate-detail", last));
       if (candidate.task) {
         const open = make("button", "button secondary small", "Inspect task");

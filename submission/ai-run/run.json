@@ -1,0 +1,43 @@
+{
+  "accepted": [
+    "c03",
+    "c04",
+    "c06",
+    "c07",
+    "c11",
+    "c12",
+    "c14",
+    "c15",
+    "c17",
+    "c18",
+    "c24",
+    "c30",
+    "c32",
+    "c35",
+    "c37"
+  ],
+  "areas": "discovered",
+  "max_candidates": 70,
+  "model": "gemini/gemini-3.5-flash-lite",
+  "prompt_version": "taskfoundry-ai-4",
+  "proposed": 38,
+  "seed": 42,
+  "target": 15,
+  "tasks": {
+    "c03": "add-forbidden-choices-validation-rule-to-choice",
+    "c04": "add-input-normalization-rule-mapping-via-aliases",
+    "c06": "add-completion-item-deduplication-filter-option",
+    "c07": "add-input-sanitization-hooks-and-validation-rule",
+    "c11": "add-secure-version-option-decorator-with-strict",
+    "c12": "add-lazy-evaluation-for-default-value-factories",
+    "c14": "add-strict-value-validation-range-and-regex-patt",
+    "c15": "add-default-command-execution-fallback-to-group",
+    "c17": "add-lazy-caching-of-parameter-default-values-to",
+    "c18": "add-context-level-parameter-value-resolution-hoo",
+    "c24": "add-path-type-filter-hook-and-allowlist-denylist",
+    "c30": "add-post-processing-value-transform-hook-and-mod",
+    "c32": "add-output-filter-parameter-to-clirunner-invoke",
+    "c35": "add-fallback-choice-mapping-and-default-substitu",
+    "c37": "add-input-normalization-and-alias-mapping-rules"
+  }
+}

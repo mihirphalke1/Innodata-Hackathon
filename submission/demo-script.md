@@ -100,7 +100,7 @@ On screen: Agent evaluation card.
 ## 15. Rebuild without a model key
 
 Duration: 12
-Caption: Every model answer is stored with a hash of its prompt. Replaying the run rebuilds byte-identical task packages offline, and an audit command checks hashes and rewards.
+Caption: Every model answer is stored with a hash of its prompt. In Docker, with no model key, a replay re-runs every gate and rebuilds all 15 task packages byte-identical.
 On screen: Terminal card with the replay and audit commands and their output.
 
 ## 16. Thank you

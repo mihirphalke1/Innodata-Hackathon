@@ -4,7 +4,7 @@ An outline for presenting the [organizer-format deck](TaskFoundry.pptx) live. Ea
 
 ## 1. A factory, not a folder of tasks (cover, brief)
 
-TaskFoundry reads Click, has a model write new feature tasks, and ships only what running code proves. In the recorded run, {{PROPOSED}} proposals became {{ACCEPTED}} Harbor tasks. Say the number of tasks is a parameter, not a limit.
+TaskFoundry reads Click, has a model write new feature tasks, and ships only what running code proves. In the recorded run, 38 proposals became 15 Harbor tasks. Say the number of tasks is a parameter, not a limit.
 
 ## 2. Every task is an exam question (analogy, key terms)
 
@@ -20,6 +20,6 @@ Show the floor: proposals, rejections and their reasons. Open one accepted task,
 
 ## 5. Proof and replay (results, variation, agents, requirements)
 
-Results: {{ACCEPTED}} tasks, all passing Harbor. Variation: the area × category rotation for the AI factory, and the 44/44 cross-policy matrix for the recipe library. Real agents: one passed every feature test and still scored 0 for breaking Click. Close with reproducibility: `docker run` replays the whole AI run offline and checks every archive is byte-identical.
+Results: 15 tasks, all passing Harbor. Variation: the area × category rotation for the AI factory, and the 44/44 cross-policy matrix for the recipe library. Real agents: one passed every feature test and still scored 0 for breaking Click. Close with reproducibility: `docker run` replays the whole AI run offline and checks every archive is byte-identical.
 
 [Technical explanation](technical-explanation.md) · [Requirements coverage](requirements-coverage.md) · [References](references.md)

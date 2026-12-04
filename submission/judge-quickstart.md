@@ -9,7 +9,7 @@ docker build -t taskfoundry .
 docker run --rm taskfoundry
 ```
 
-This replays the recorded seed 42 AI run from [`ai-run/`](ai-run/). Every model answer comes from the provenance ledger, matched by the hash of the prompt that produced it. Every gate runs again for real: NOP, Oracle, mutants and the scope charter. The command ends by checking that each rebuilt task archive is **byte-identical** to the recorded one. Expected output: `"status": "identical"`.
+This replays the recorded seed 42 AI run from [`ai-run/`](ai-run/). Every model answer comes from the provenance ledger, matched by the hash of the prompt that produced it. Every gate runs again for real: NOP, Oracle, mutants and the scope charter. The command ends by checking that each rebuilt task archive is **byte-identical** to the recorded one. Expected output: `"status": "identical"` with `"identical": 15` out of `"expected": 15`. It takes about 15–25 minutes, because every gate really runs. `"prompt_drift"` counts model answers served by candidate and step because a prompt's text differed slightly on this machine; our Docker run reported 13, all for candidates that were never accepted. See [ai-replay.json](evidence/ai-replay.json) and the replay section of the [technical explanation](technical-explanation.md).
 
 Without Docker, after the setup in the [README](../README.md):
 

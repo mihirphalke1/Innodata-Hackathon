@@ -24,7 +24,7 @@ Nothing the model writes is trusted. Each candidate must pass:
 - **Review:** the instruction states everything the tests check, and the task is neither a bug fix nor vulnerability work.
 - **Harbor:** NOP 0.0 and Oracle 1.0 again in Docker with networking off.
 
-Failures go back to the model as real pytest output, for up to three repairs. In the recorded seed 42 run, {{PROPOSED}} proposals produced **{{ACCEPTED}} accepted tasks**; {{REJECTED}} were rejected with their reasons kept. Every model answer is stored with its prompt hash, so `docker run` rebuilds the whole run offline, byte for byte, with no API key.
+Failures go back to the model as real pytest output, for up to three repairs. In the recorded seed 42 run, 38 proposals produced **15 accepted tasks**; 23 were rejected with their reasons kept. Every model answer is stored with its prompt hash, so `docker run` rebuilds the whole run offline, byte for byte, with no API key.
 
 A second, model-free engine of 17 hand-verified recipe variants serves as a control. Its variation is measured: in all 44 cross-checks, one variant's tests reject another's solution. Real agents (Harbor Terminus-2) solved 4 of 5 recipe tasks with Gemini 3.5 Flash Lite and 1 of 5 with Gemini 3.1 Flash Lite. One agent that passed every feature test scored 0 for breaking an upstream Click test. OpenAI Codex and Anthropic Claude Code assisted development, as declared in the technical explanation.
 

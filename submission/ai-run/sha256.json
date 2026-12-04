@@ -1,0 +1,17 @@
+{
+  "add-completion-item-deduplication-filter-option.zip": "2576f3b5c19d4fca1c6990d0df1ab23f9b1bcdfb81d64f78ee14e52b706bc2f4",
+  "add-context-level-parameter-value-resolution-hoo.zip": "4aa9f718e8cf1f1b36f7c47f2bf56f125ec281850ffbe9c47cd1cffe5ef8e55e",
+  "add-default-command-execution-fallback-to-group.zip": "365d03fb78d2db65af5013b308ca0e1f943d759dafd718e0f813a39aa2436e80",
+  "add-fallback-choice-mapping-and-default-substitu.zip": "eb539b647650c2787632d566eb0f8e35574b72f08c48884cb9f4e1187c677988",
+  "add-forbidden-choices-validation-rule-to-choice.zip": "33c34959e128f6d74f1303a4e734756ec21cdbb102e165d34bc195df775a13f7",
+  "add-input-normalization-and-alias-mapping-rules.zip": "9a554f5c162ba339e2f61333c6f7d61957322de67f59b5b527bc515e9db22bac",
+  "add-input-normalization-rule-mapping-via-aliases.zip": "b6d7945801b50c9cae5487ba7c5874f3661761f4531be96fd421959fa918b861",
+  "add-input-sanitization-hooks-and-validation-rule.zip": "f900794d880b317ce7c964a9a31f362ea0fc707e00f6b5059e9e9161659b7077",
+  "add-lazy-caching-of-parameter-default-values-to.zip": "44486f0ff04ed798f0048cd942236e31eb75f66ff6dfaaeaccde310238cdc3e2",
+  "add-lazy-evaluation-for-default-value-factories.zip": "fde0bef1a24d23f1c38e6a7587d78da362e7007cbeb4b0d2ab098cbfb96e372e",
+  "add-output-filter-parameter-to-clirunner-invoke.zip": "521ac2f598ce63219658bd4fb8c066ed1d2e3bf86787a3e8eb62ba05d19ac9a3",
+  "add-path-type-filter-hook-and-allowlist-denylist.zip": "e3b1b6a79a883fe5da1e1c75ea1fb9da3346ace1ce364eb567ab25afae08d59b",
+  "add-post-processing-value-transform-hook-and-mod.zip": "3b4c523aa0a2c525dd8f400890d1474f6036ed737f7440f0e24534b55da03730",
+  "add-secure-version-option-decorator-with-strict.zip": "201f0493d30b3c7d13a13697ebe5a1367ffd31faa7bff6fcd7658eecb89026d1",
+  "add-strict-value-validation-range-and-regex-patt.zip": "66bc5e90f2d21818312db3e98946b420110c8d05a26214155fc6ec7402ba117d"
+}

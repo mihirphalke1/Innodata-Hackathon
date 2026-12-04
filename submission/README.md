@@ -5,7 +5,7 @@ Use the [portal-ready description](portal-copy.md) and the [submission checklist
 | Deliverable | File |
 |---|---|
 | Runnable source | [Project README](../README.md), `taskfoundry/`, root `Dockerfile`, dependency files and scripts |
-| AI factory sample | [{{ACCEPTED}} AI-authored Harbor tasks from seed 42, with evidence](taskfoundry-ai-seed-{{SEED}}.zip) |
+| AI factory sample | [15 AI-authored Harbor tasks from seed 42, with evidence](taskfoundry-ai-seed-42.zip) |
 | AI factory record | [`ai-run/`](ai-run/): every model answer with its prompt hash, the run plan and archive hashes, for byte-identical replay; [summary with every rejection and its reason](evidence/ai-factory.json) |
 | Recipe library samples | [Seed 42](taskfoundry-seed-42.zip) and [seed 25](taskfoundry-seed-25.zip): five hand-verified recipe tasks each |
 | Variation proof | [All 17 recipe variants validated, plus the 44-pair cross-policy matrix](evidence/variation.md) ([JSON](evidence/variation.json)) |
