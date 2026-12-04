@@ -490,11 +490,16 @@ function renderHistory(task, candidate) {
   const facts = make("p", "panel-note", `Area: ${candidate.area_title}${category} · Angle: ${candidate.angle} · ${candidate.attempts} attempt${candidate.attempts === 1 ? "" : "s"}`);
   panel.append(facts);
   const list = make("ol", "timeline");
+  let previous = "";
   for (const entry of candidate.log || []) {
     const item = make("li");
     item.dataset.step = entry.step;
     item.append(statusLabel(entry.step === "accepted" ? "passed" : /failed|checked|rejected/.test(entry.step) ? "failed" : "pending", candidateNames[entry.step] || entry.step));
-    item.append(make("p", "", entry.detail));
+    // A repair quotes the failure it fixes; that text is already shown in the entry above.
+    const fixing = entry.step === "repairing" && entry.detail?.startsWith("Fixing: ") ? entry.detail.slice(8) : "";
+    const repeats = fixing.length > 40 && previous.startsWith(fixing.slice(0, 200));
+    item.append(make("p", "", repeats ? "Sent the failure above back to the model, which rewrote the task." : entry.detail));
+    previous = entry.detail || "";
     list.append(item);
   }
   panel.append(list);

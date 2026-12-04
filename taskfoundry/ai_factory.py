@@ -170,6 +170,12 @@ def duplicate_of(title, previous, context=""):
     return None
 
 
+CATEGORY_LABELS = {
+    "behaviour": "Behaviour change", "output": "Output", "developer-experience": "Developer experience",
+    "security-hardening": "Security hardening", "performance": "Performance", "extensibility": "Extensibility",
+}
+
+
 def new_names(spec, known):
     """Identifiers a proposal introduces: names in its title and rules that Click does not define yet."""
     text = " ".join([str(spec.get("title", "")), *map(str, spec.get("rules") or [])])
@@ -536,11 +542,11 @@ def build_recipe(draft, spec, area, baseline, regressions):
     draft["_kinds"] = kinds
     return Recipe(
         id=slugify(title), title=title,
-        summary=str(draft.get("summary") or spec.get("summary") or title).strip()[:200],
+        summary=shorten(str(draft.get("summary") or spec.get("summary") or title).strip(), 240),
         instruction=draft["instruction"].strip() + "\n",
         feature_tests=draft["tests"].strip() + "\n",
         feature_ids=ids, regressions=regressions, changes=changes, mutants=tuple(mutants),
-        variation=f"Model-authored · {area['title']}",
+        variation=f"{CATEGORY_LABELS.get(spec.get('category'), 'Model-authored')} · {area['title']}",
         policy=(("source", "model"), ("area", area["id"])),
     )
 
@@ -793,7 +799,7 @@ Your first proposal, "{spec['title']}", repeats existing work: it {repeat}. Prop
             return None
         spec["category"] = category
         with self.lock:
-            candidate.update(title=spec["title"][:90], summary=str(spec.get("summary", ""))[:200], spec=spec)
+            candidate.update(title=spec["title"][:90], summary=shorten(str(spec.get("summary", "")), 240), spec=spec)
         self.note(candidate, "proposed", f"{len(spec['rules'])} rules. " + shorten(" · ".join(map(str, spec["rules"])), 300))
         return candidate
 
