@@ -1,6 +1,31 @@
 # Judge quickstart
 
-TaskFoundry generates five coding challenges from Click and proves that their tests reject incomplete or almost-right solutions. Start with seed 42. Seed 25 picks a different behavior policy in every family.
+TaskFoundry is an automated Coding Task Factory. A model proposes and writes feature tasks for Click; the factory ships only those that running code proves are new, solvable, fairly specified, within scope and graded by tests that catch almost-right code. A second engine, a hand-verified recipe library, needs no model and serves as a control set.
+
+## 0. The AI factory in one Docker command (no API key)
+
+```bash
+docker build -t taskfoundry .
+docker run --rm taskfoundry
+```
+
+This replays the recorded seed 42 AI run from [`ai-run/`](ai-run/). Every model answer comes from the provenance ledger, matched by the hash of the prompt that produced it. Every gate runs again for real: NOP, Oracle, mutants and the scope charter. The command ends by checking that each rebuilt task archive is **byte-identical** to the recorded one. Expected output: `"status": "identical"`.
+
+Without Docker, after the setup in the [README](../README.md):
+
+```bash
+python -m taskfoundry replay --out review-replay
+```
+
+To run the factory live with your own key (`GEMINI_API_KEY` in `.env.eval`):
+
+```bash
+python -m taskfoundry factory --seed 7 --target 5 --harbor --out review-ai
+```
+
+The accepted AI tasks are in [`taskfoundry-ai-seed-42.zip`](taskfoundry-ai-seed-42.zip). Every requirement in the guide and briefing is mapped to evidence in [requirements coverage](requirements-coverage.md).
+
+## Recipe library
 
 ## 1. Check the evidence in seconds
 

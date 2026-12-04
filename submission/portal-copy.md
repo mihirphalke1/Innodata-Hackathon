@@ -10,21 +10,23 @@ Track 1 — Coding Task Factory
 
 ## Short description
 
-TaskFoundry is a seeded factory that turns a pinned Click commit into validated Harbor coding tasks. Each task comes with requirements, a reference patch and hidden tests, plus proof that the tests reject both the unchanged code and plausible wrong solutions.
+TaskFoundry is an automated Coding Task Factory. It reads the Click repository, has a model propose and write new feature tasks, and ships only those that running code proves are new, solvable, fair, within scope and graded by tests that catch almost-right code. Every task is a Harbor package that scores 0.0 on unchanged Click and 1.0 with its reference solution, in Docker.
 
 ## Project overview
 
-AI labs need coding tasks that are new, solvable, and graded by tests that reject almost-right code. Writing them by hand is slow, and weak tests silently reward wrong answers. TaskFoundry starts from a verified Click 8.5.1 commit. From an integer seed it generates five feature-development tasks covering help layout, option relationships, command aliases, unique abbreviations and environment input.
+AI labs need coding tasks that are new, solvable, and graded by tests that reject almost-right code. Writing them by hand is slow, and weak tests silently reward wrong answers. TaskFoundry is a factory for them. Starting from Click 8.5.1 at a pinned commit, it discovers the library's work areas by parsing its code and tests. It then rotates through areas and six task categories (behaviour, output, developer experience, security hardening, performance, extensibility). For each, a model (Gemini 3.5 Flash Lite, free tier) proposes a feature and writes the instruction, reference solution, hidden tests and two plausible wrong implementations.
 
-Every task must pass four gates before export:
-- **NOP:** the unchanged checkout fails the new feature tests while Click's 2,434 upstream tests stay green.
-- **Oracle:** the reference patch passes everything.
-- **Mutation:** two plausible mistakes per task, such as accepting the first ambiguous abbreviation, must each fail the test for the rule they break.
-- **Harbor:** NOP and Oracle are confirmed in Docker with networking disabled.
+Nothing the model writes is trusted. Each candidate must pass:
+- **NOP:** unchanged Click fails every new test while Click's own upstream suite stays green.
+- **Oracle:** the reference solution passes everything.
+- **Mutation:** both planted mistakes are rejected by the test named for them.
+- **Scope charter:** no new risky calls in the solution; under a Python audit hook, the tests make no network connections, start no processes and write nowhere outside temp directories; results are identical across three orders and hash seeds; and every hidden test fails on newer upstream Click, so the feature does not already exist upstream.
+- **Review:** the instruction states everything the tests check, and the task is neither a bug fix nor vulnerability work.
+- **Harbor:** NOP 0.0 and Oracle 1.0 again in Docker with networking off.
 
-Variation is behavioral, and we measured it. The five families have 17 policy variants and 384 possible batches. All 17 variants pass every gate, and all 34 mutants are caught. In all 44 cross-checks, one variant's hidden tests reject another variant's reference solution, so no two variants can be solved with the same code.
+Failures go back to the model as real pytest output, for up to three repairs. In the recorded seed 42 run, {{PROPOSED}} proposals produced **{{ACCEPTED}} accepted tasks**; {{REJECTED}} were rejected with their reasons kept. Every model answer is stored with its prompt hash, so `docker run` rebuilds the whole run offline, byte for byte, with no API key.
 
-Both submitted batches (seeds 42 and 25, which differ in all seven policy settings) pass the full Harbor matrix. Output is byte-identical per seed, and an offline audit script verifies every hash and result. An `evaluate` command runs Harbor's Terminus-2 agent with real models on the tasks while containers stay offline. On seed 42, Gemini 3.5 Flash Lite solved 4 of 5 tasks and Gemini 3.1 Flash Lite 1 of 5, and one agent that passed every feature test was scored 0 for breaking an upstream Click test. Generation and grading make no model calls. OpenAI Codex and Anthropic Claude Code assisted development, as declared in the technical explanation.
+A second, model-free engine of 17 hand-verified recipe variants serves as a control. Its variation is measured: in all 44 cross-checks, one variant's tests reject another's solution. Real agents (Harbor Terminus-2) solved 4 of 5 recipe tasks with Gemini 3.5 Flash Lite and 1 of 5 with Gemini 3.1 Flash Lite. One agent that passed every feature test scored 0 for breaking an upstream Click test. OpenAI Codex and Anthropic Claude Code assisted development, as declared in the technical explanation.
 
 ## Files
 

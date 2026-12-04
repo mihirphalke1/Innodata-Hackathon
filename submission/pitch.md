@@ -1,25 +1,25 @@
 # TaskFoundry live pitch
 
-The five-slide pitch and the organizer-format submission deck use the official Innodata template. The longer deck keeps the template's process, architecture, technologies and cost sections. The pitch concentrates on evidence and the working prototype.
+An outline for presenting the [organizer-format deck](TaskFoundry.pptx) live. Each slide also has speaker notes. Keep the workbench open in a browser, with the recorded seed 42 run loaded, for the live part.
 
-## 1. TaskFoundry: a factory, not a folder of tasks
+## 1. A factory, not a folder of tasks (cover, brief)
 
-A seed and a verified Click commit produce five validated Harbor feature tasks. There are 17 behavior variants across five families, giving 384 possible batches. Every task ships with proof that it is missing from the baseline, solvable, sensitive to realistic mistakes, and different from its siblings.
+TaskFoundry reads Click, has a model write new feature tasks, and ships only what running code proves. In the recorded run, {{PROPOSED}} proposals became {{ACCEPTED}} Harbor tasks. Say the number of tasks is a parameter, not a limit.
 
-## 2. The problem: weak tests reward wrong code
+## 2. Every task is an exam question (analogy, key terms)
 
-A benchmark is only as good as its tests. A curator has to tell apart missing behavior, a correct solution and a plausible mistake. TaskFoundry checks all three automatically. NOP shows the feature is new, Oracle shows it can be built, and linked mutants show the tests catch the mistakes a real agent would make. On seed 42, the best single test per task would catch only 7 of 10 mistakes. The full suites catch all 10.
+The instruction is the question, the reference patch is the answer key, the hidden tests are the marking scheme, Docker is the exam room, and Harbor is the exam board. NOP is a blank paper that must score 0; Oracle is the answer key that must score 1.
 
-## 3. Live: follow one task through the workbench
+## 3. What is original (originality, scope charter)
 
-Show the unique choice abbreviations task. The requirements cover exact-match priority, a minimum prefix length and ambiguity errors. Open the baseline and reference checks, then the mutant that picks the first ambiguous match and the test that rejects it. The package tab shows the Docker environment, the policy metadata and the test manifests.
+The model is never trusted. It must plant its own almost-right answers, and the tests must catch them. Security, performance and extensibility tasks are allowed, but only after running checks: an audit-hook sandbox, an attack-surface diff, determinism runs, and a check that the feature does not already exist in newer upstream Click.
 
-## 4. Variation you can measure
+## 4. Live: the factory floor
 
-Open the cross-policy matrix. Each variant's reference solution is graded by every other variant's hidden tests. All 44 pairs reject the other variant's solution, so no two variants can be solved with the same code. All 17 variants pass every gate, and all 34 mutants are caught. Seeds 42 and 25 differ in all seven settings and both pass the full Harbor matrix: 0.0 for NOP, 1.0 for Oracle, and 2,434 upstream passes with zero failures in every trial.
+Show the floor: proposals, rejections and their reasons. Open one accepted task, then its **How it was made** timeline: proposal, a failed gate with the real pytest output, the automatic repair, the charter, the review, acceptance. Then **Validation**: local and Harbor NOP 0.0 and Oracle 1.0, the scope charter, and the caught mutants.
 
-## 5. What the tasks measure, and how to replay them
+## 5. Proof and replay (results, variation, agents, requirements)
 
-Show the agent evaluation: real models attempting the tasks in Harbor with containers offline, scored solved, partial, failed or broke-regressions. On the seed 42 tasks, Gemini 3.5 Flash Lite solved 4 of 5 (mean reward 0.80) and Gemini 3.1 Flash Lite solved 1 of 5 (0.32), so the tasks are solvable and they separate models. One agent passed every feature test for choice abbreviations but broke an upstream Click test, so it scored 0: the regression gate catches almost-right code from real agents, not only from our planted mutants. Running agents also exposed a verifier gap, now fixed: an edit that breaks Click's import scores 0.0 instead of looking like an environment crash. Close with the replay path: one audit command per archive, one Harbor command per agent, and byte-identical regeneration from the seed. Generation and grading make no model calls. Adding a family means writing one recipe that the same gates validate.
+Results: {{ACCEPTED}} tasks, all passing Harbor. Variation: the area × category rotation for the AI factory, and the 44/44 cross-policy matrix for the recipe library. Real agents: one passed every feature test and still scored 0 for breaking Click. Close with reproducibility: `docker run` replays the whole AI run offline and checks every archive is byte-identical.
 
-[Organizer template](https://docs.google.com/presentation/d/1fXZJ86GvJ-UnR4C7CkeWoTnzNqC7-gznV7efty8Su50/edit) · [Technical explanation](technical-explanation.md) · [References](references.md)
+[Technical explanation](technical-explanation.md) · [Requirements coverage](requirements-coverage.md) · [References](references.md)

@@ -2,9 +2,53 @@
 
 ## User and problem
 
-A benchmark curator at a data provider such as Innodata needs coding tasks that are new for the repository, solvable, and graded by tests that reject almost-right code. Writing each task by hand is slow, and a weak test silently rewards wrong solutions. TaskFoundry generates feature-development tasks from Click and attaches machine-checked evidence for each of those properties. Every package starts from Click 8.5.1 commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`.
+A benchmark curator at a data provider such as Innodata needs coding tasks that are new for the repository, solvable, and graded by tests that reject almost-right code. Writing each task by hand is slow, and a weak test silently rewards wrong solutions. TaskFoundry is a factory: it reads the repository, keeps producing feature-development tasks, and ships only the ones it can prove. Every package starts from Click 8.5.1 commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`.
 
-## Factory
+TaskFoundry has two engines that share one packager, one verifier and one set of gates:
+
+- **The AI factory** (`taskfoundry/ai_factory.py`): a model proposes and writes new tasks, and the gates decide which ones ship. This is the automated pipeline the brief asks for.
+- **The recipe library** (`taskfoundry/recipes_*.py`): 17 hand-verified variants in five families. It is a fully deterministic control set that needs no model, and it is used to measure variation exactly.
+
+## The AI factory
+
+The core idea: **the model writes everything and is trusted with nothing.** Every claim a candidate makes is checked by running code, and failures go back to the model as real pytest output.
+
+| Stage | What happens | Code |
+|---|---|---|
+| 1. Read the repository | `discover_areas` parses the package with `ast`. Each public class over 80 lines, or the rest of a module's public API, becomes a work area. It gets its source file, a focus text built from its docstrings and public methods, and the two upstream test files that reference it most. The upstream suite is run once to list the tests that pass at the base commit. | `discovery.py`, `upstream_outcomes` |
+| 2. Propose | For candidate *i*, the seed rotates through areas and, on a different cycle, through six categories: behaviour, output, developer experience, security hardening, performance and extensibility. So consecutive candidates never share an area and category pair. The model proposes one feature with at least three exact rules. A proposal too close to an earlier one (keyword overlap, ignoring words that only name the area) is sent back once and then dropped. | `ideate`, `duplicate_of` |
+| 3. Author | The model writes `instruction.md`, the reference solution as search-and-replace edits, 4 to 6 hidden pytest tests using only the public API, and two plausible wrong implementations (mutants), each naming the test that must catch it. | `authoring_prompt` |
+| 4. Static checks | Edits must match the source exactly once (whitespace-tolerant), stay within the area's file, and change Click. The tests must parse, be plain functions, use no private API, no parametrize and no network modules. | `apply_edits`, `test_ids` |
+| 5. Gates | The same gates as the recipe library: NOP 0.0, Oracle 1.0 with the full upstream suite green, and each mutant rejected by its linked test while the upstream suite still passes. | `run_gates` |
+| 6. Scope charter | An attack-surface diff, a capability fence, three determinism runs, upstream novelty, and category evidence. See below. | `charter.py` |
+| 7. Repair | Any failure is sent back with the exact pytest excerpt and guidance ("test output is ground truth; delete a test that passes on unmodified Click"). A failure that repeats is flagged so the model changes approach. Up to 3 repairs. | `repair_prompt` |
+| 8. Review | A second model call checks fairness (every asserted value is stated in the instruction) and scope. It is shown the docstrings of the code being changed: if they already promise the tested behaviour, the task is a bug fix and is dropped. Vulnerability work is dropped too. | `review_prompt`, `touched_docs` |
+| 9. Harbor | Every accepted task is run by Harbor 0.25 with the NOP and Oracle agents, in Docker with the network off. | `harbor.py` |
+| 10. Package and record | Task ZIPs, a batch ZIP and per-task evidence are written. Every model response is stored with the SHA-256 of the exact prompt that produced it. | `write_provenance` |
+
+The pipeline is continuous. Four workers keep candidates in flight. Proposals are made one at a time in index order, so the sequence of proposals is the same however fast each candidate is checked. The factory stops when the target number of tasks has passed every gate, or when it reaches the candidate limit.
+
+### Scope charter: allowing risky categories safely
+
+The guide allows security features but forbids vulnerability work, network access and real credentials in tests. Banning security, performance and architecture tasks outright would throw away realistic work. Filtering them by keywords would be easy for a model to talk past. Instead the factory asks for these categories on purpose and checks what each candidate actually does:
+
+- **Attack-surface diff.** The risky calls and imports in each changed file (`eval`, `exec`, `compile`, `subprocess`, `os.system`, sockets, `pickle`, `marshal`, `ctypes`, `shell=True`, HTTP clients, …) are counted with `ast` before and after the reference patch. Any increase blocks the task.
+- **Capability fence.** The hidden tests run with the reference solution under a Python audit hook (`sys.addaudithook`). During each test call, the hook reports any network event, process start, native library load, or file write outside the temporary directories. Any report blocks the task. The same hook would catch an agent's solution reaching outside the sandbox.
+- **Determinism.** The hidden tests run three more times, alone, in forward, reversed and seeded-shuffled order, with hash seeds 1, 2 and 3. All runs must pass. Tests may not read the clock, sleep, use unseeded randomness, or contain anything shaped like a real API key.
+- **Upstream novelty.** The hidden tests run against Click main at `08b803c`, 28 commits newer than the base. If any test passes there, the feature already exists upstream, so the task is dropped at once. The guide says generated features must not exist upstream; this gate proves it per task.
+- **Category evidence.** A security-hardening task must make Click stricter and must ship a *fail-open* mutant, where the safeguard is skipped, that its tests catch. A performance task must measure work by counting calls, never by timing, and must ship a *redundant-work* mutant, with the right answer but repeated or eager work, that its tests catch. Pure refactors cannot pass the NOP gate, so architecture work only ships as an extension point with observable behaviour.
+
+The evidence for each accepted task is in `evidence/<task>/local/charter.json` and in the workbench's Validation tab.
+
+### Reproducibility without model access
+
+A model's output cannot be reproduced on demand, but a recorded run can. Each response is stored in `provenance/cNN.json` next to the hash of its prompt. `run.json` records which candidates were proposed and accepted, and `upstream-passed.json` records the upstream test list. `python -m taskfoundry replay` serves the recorded responses by prompt hash. Every gate runs again for real, which is the costly part. The command then checks that each rebuilt task archive is byte-identical to the recorded hash. If any code or prompt changed, a prompt hash no longer matches and the replay says so.
+
+### Model choice
+
+The factory uses `gemini/gemini-3.5-flash-lite` through the Gemini REST API, called by a small client using only the standard library (`llm.py`). It returns JSON, retries with backoff on 429 and 5xx, keeps an interval between calls, and counts tokens. The free tier was enough for development and for the showcase run. The point of the design is that a small, cheap model is enough when the gates do the trusting: the acceptance rate measures the model, not the quality of what ships. Groq and OpenRouter (OpenAI-compatible) are supported with a one-word change to the model name.
+
+## Recipe library engine
 
 The generator accepts a verified clean Git clone and an integer seed. It runs five task-family recipes. Each recipe:
 
@@ -83,13 +127,16 @@ Earlier, a fresh Codex agent received the Choice task instructions and a clean c
 
 ## Scope, assumptions and limitations
 
-- TaskFoundry is a deterministic, repository-specific factory with versioned, human-readable recipes. It does not infer feature requirements for arbitrary repositories. Adding a family means writing one recipe, and the same gates then validate it automatically. Adding another starter repository requires its own source adapter and recipes.
+- Area discovery, proposal, authoring, gates and the charter are repository-agnostic for src-layout Python packages with pytest. Click is the one repository validated end to end. Supporting zod or jsoncpp would also need a runner adapter (the environment Dockerfile template and a vitest or ctest result parser), because every task must run with its repository's own toolchain.
+- The recipe library is repository-specific by design: it is the hand-verified control set.
+- Model judgements (fairness and scope review) are an extra filter. Every acceptance decision that matters is made by running code.
+- No accepted task was edited by hand. Every fix came from the factory's own repair loop and is recorded in the provenance.
 - Mutants are purpose-built negative controls. Their detection rate covers those cases specifically and is not a population-wide mutation score.
 - The verifier assumes ordinary feature implementations in Harbor's shared task environment. It does not defend against a candidate that actively tampers with the verifier process.
 - Upstream test counts are for the default Click suite on Linux in Docker: 2,434 passes, 24 platform skips and one expected failure.
 
 ## Tools, models and disclosure
 
-Pipeline: Python 3.12 standard library, Git, pytest 9.0.2, Harbor 0.25.0 and Docker. Browser workbench: HTML, CSS and native JavaScript, checked with Chromium and Playwright. Task generation, validation and scoring make no model calls. The optional agent evaluation uses Harbor's Terminus-2 agent with the free-tier models named in its report.
+Pipeline: Python 3.12 standard library, Git, pytest 9.0.2, Harbor 0.25.0 and Docker. Browser workbench: HTML, CSS and native JavaScript, checked with Chromium and Playwright. The AI factory calls Gemini 3.5 Flash Lite (Google, free tier) for proposal, authoring, repair and review. The recipe library, validation and scoring make no model calls. The optional agent evaluation uses Harbor's Terminus-2 agent with the free-tier models named in its report.
 
-Development assistance: OpenAI Codex with native specialist agents for research, design, the first implementation, testing and packaging. Anthropic Claude Code (Claude Opus 5.5) for the policy expansion, the cross-policy variation matrix, the agent evaluation harness and the documentation update. See the root README and [references](references.md) for version pins, commands and upstream licenses.
+Development assistance: OpenAI Codex with native specialist agents for research, design, the first implementation, testing and packaging. Anthropic Claude Code (Claude Opus 5.5) for the policy expansion, the cross-policy variation matrix, the agent evaluation harness, the AI factory, the scope charter, area discovery, replay, the workbench redesign, the demo recording and the documentation. See the root README and [references](references.md) for version pins, commands and upstream licenses.

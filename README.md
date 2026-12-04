@@ -1,47 +1,57 @@
 # TaskFoundry
 
-**A Coding Task Factory for the Innodata AI Hackathon (Track 1).**
-TaskFoundry turns a pinned commit of [pallets/click](https://github.com/pallets/click) into ready-to-run [Harbor](https://github.com/harbor-framework/harbor) coding tasks. Every task ships with proof that it is new, solvable, and graded by tests that catch almost-right code.
+**An automated Coding Task Factory for the Innodata AI Hackathon (Track 1).**
+TaskFoundry reads [pallets/click](https://github.com/pallets/click) at a pinned commit and keeps producing new feature-development tasks for evaluating AI coding agents, as [Harbor](https://github.com/harbor-framework/harbor) packages. A model writes every task; **nothing it writes is trusted**. A task ships only after running code proves it is new, solvable, fairly specified, inside the allowed scope, and graded by tests that catch almost-right code.
 
-![TaskFoundry workbench showing a seed 42 batch where all five tasks passed local and Harbor gates](docs/images/workbench.png)
+![The factory floor: every proposal the model made and what the gates decided](docs/images/workbench.png)
 
 | | |
 |---|---|
-| **Input** | A clean Click 8.5.1 checkout (`cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`) and an integer seed |
-| **Output** | Five Harbor 0.25 task packages: requirements, reference patch, hidden tests, Docker environment, plus validation evidence |
-| **Variety** | 5 feature families, 17 behavior variants, 384 possible five-task batches |
-| **Proof** | NOP 0.0 and Oracle 1.0 in Docker, 34/34 planted bugs caught, 44/44 variant pairs require different code |
-| **Cost** | Generation and grading make no model calls and need no API key |
+| **Input** | A clean Click 8.5.1 checkout (`cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`), a seed, and how many tasks you want |
+| **Output** | That many Harbor 0.25 task packages (requirements, reference patch, hidden tests, Docker environment) plus validation evidence for each |
+| **Showcase run** | {{PROPOSED}} model proposals → **{{ACCEPTED}} tasks** that passed every gate and Harbor; {{REJECTED}} rejected with the reason recorded; {{REPAIRS}} automatic repairs; {{CALLS}} model calls in {{MINUTES}} minutes |
+| **Proof per task** | NOP 0.0 and Oracle 1.0 locally and in Docker; Click's {{UPSTREAM}} upstream tests green; two planted mutants caught; capability fence, determinism and upstream-novelty checks passed |
+| **Reproducible** | Every model answer is recorded with its prompt hash: `python -m taskfoundry replay` rebuilds the run offline, byte for byte |
+| **Second engine** | A library of 17 hand-verified recipe variants (5 families, 384 batches) that needs no model, used as a control and to measure variation |
 
-**Judges:** the [judge quickstart](submission/judge-quickstart.md) verifies everything in a few commands.
+**Judges:** [judge quickstart](submission/judge-quickstart.md) · [requirements coverage](submission/requirements-coverage.md) · [technical explanation](submission/technical-explanation.md) · [walkthrough video](submission/walkthrough.mp4)
 
 ---
 
 ## The problem, in one paragraph
 
-AI labs measure coding models with tasks like "add this feature to this real codebase". A useful task must be **new** (the feature isn't already there), **solvable** (a correct patch exists), and **well tested**: the hidden tests must reject code that looks right but isn't. Writing one such task by hand takes an engineer hours, and a weak test quietly rewards wrong answers. TaskFoundry generates these tasks automatically and checks every one of those properties with evidence a reviewer can re-run.
+AI labs measure coding models with tasks like "add this feature to this real codebase". A useful task must be **new** (the feature isn't already there, so no model trained on the answer), **solvable** (a correct patch exists), and **well tested**: the hidden tests must reject code that looks right but isn't. Writing one such task by hand takes an engineer hours, and a weak test quietly rewards wrong answers. TaskFoundry is a factory for these tasks: it reads the repository, proposes features, writes the tasks, and proves each one with evidence a reviewer can re-run.
 
-## How it works
+## How the factory works
 
 ```
- clean Click checkout + seed
-            │
-            ▼
- ┌─────────────────────┐   5 recipes read Click's source, find exact code anchors,
- │ 1. Generate         │   and take one behavior policy each from the seed
- └─────────────────────┘
-            │  instruction.md · reference.patch · hidden tests · Dockerfile · task.toml
-            ▼
- ┌─────────────────────┐   NOP:      unchanged Click must FAIL the new tests  → reward 0.0
- │ 2. Validate         │   Oracle:   reference patch must PASS everything      → reward 1.0
- │    (every task)     │   Mutation: 2 plausible wrong patches must each fail their linked test
- └─────────────────────┘   Harbor:   NOP and Oracle repeated in Docker, network off
-            │
-            ▼
- ┌─────────────────────┐   ZIP per task and per batch, SHA-256 manifest,
- │ 3. Export           │   structured verdicts and logs. Same seed gives the same bytes.
- └─────────────────────┘
+ Click checkout ──► 1. Read the repo      ast finds work areas: public classes and modules,
+                                           their docstrings, and the upstream tests that use them
+                    2. Propose            area × category (behaviour, output, developer experience,
+                                           security hardening, performance, extensibility)
+                    3. Author             instruction.md, reference edits, hidden tests, 2 mutants
+                    4. Gates              NOP → 0.0 · Oracle → 1.0 · upstream suite green · mutants caught
+                    5. Scope charter      attack-surface diff · capability fence (audit hook) ·
+                                           3 determinism runs · tests must FAIL on newer upstream Click
+                    6. Repair             real pytest output goes back to the model (up to 3 times)
+                    7. Review             fairness, and "is this a bug fix or vulnerability work?"
+                    8. Harbor             NOP and Oracle again in Docker, network off
+                    9. Package            ZIPs, evidence, and the prompt-hash provenance ledger
 ```
+
+Candidates that fail are **rejected with the reason shown on the factory floor**. Rejections are expected: they are the gates doing their job.
+
+### The scope charter
+
+The guide allows security features but forbids vulnerability work, network access and real credentials. Rather than banning risky categories or filtering keywords, the factory **asks for security, performance and extensibility tasks on purpose** and checks what each one actually does:
+
+- **Attack-surface diff:** the reference patch may not add `eval`, `exec`, `subprocess`, sockets, `pickle`, `shell=True` or similar to a file that didn't use them.
+- **Capability fence:** the hidden tests run under a Python audit hook. A network connection, a new process, native code, or a file write outside temp directories blocks the task.
+- **Determinism:** three more runs in forward, reversed and shuffled order with different hash seeds must agree. No clock, no sleep. Performance tasks count work instead of timing it.
+- **Upstream novelty:** the hidden tests must fail on Click **main** (`08b803c`), not just on 8.5.1. Otherwise the feature already exists upstream.
+- **Category evidence:** security tasks must catch a *fail-open* mutant; performance tasks must catch a *redundant-work* mutant.
+
+![How one task was made: proposal, failed gate, automatic repair, charter, review, acceptance](docs/images/task-history.png)
 
 Every package follows the organizer's Harbor layout:
 
@@ -54,7 +64,10 @@ Every package follows the organizer's Harbor layout:
 └── tests/                    # feature tests, fail_to_pass.json, pass_to_pass.json, verifier
 ```
 
-## The five task families
+## The recipe library: five task families
+
+The second engine is a library of hand-verified recipes. It needs no model, so it is a deterministic control set, and it is where variation can be measured exactly. The same gates validate it.
+
 
 | Family | What the AI must build | Seeded behavior variants |
 |---|---|---|
@@ -66,7 +79,7 @@ Every package follows the organizer's Harbor layout:
 
 ![Generated requirements for the grouped option help task](docs/images/requirements.png)
 
-## Proof 1: each task is valid
+## Recipe library proof 1: each task is valid
 
 For every task the factory runs the same hidden tests four ways:
 
@@ -83,7 +96,7 @@ Seed 25 differs from seed 42 in all seven policy settings and gives the same res
 
 **Why mutations matter.** Suppose each task kept only one feature test. The best single test per task, even picked with hindsight, catches just **7 of 10** planted bugs. The full suites catch **10 of 10**.
 
-## Proof 2: the variation is real
+## Recipe library proof 2: the variation is real
 
 The brief says renaming or rewording doesn't count as variation, so we measure it. `python -m taskfoundry variation` takes each variant's reference solution and runs **every other variant's hidden tests** against it. If two variants could be solved by the same code, a cell would read `0/n`.
 
@@ -95,7 +108,7 @@ The brief says renaming or rewording doesn't count as variation, so we measure i
 
 Full tables: [submission/evidence/variation.md](submission/evidence/variation.md).
 
-## Proof 3: real AI agents attempt the tasks
+## Real AI agents attempt the tasks
 
 `python -m taskfoundry evaluate` runs Harbor's **Terminus-2** agent with real models on the generated packages. The agent calls the model from the host while the task container keeps its network **disabled**, so it can't look up a solution. Scoring uses the same hidden tests.
 
@@ -129,7 +142,14 @@ git clone --depth 1 --branch 8.5.1 https://github.com/pallets/click.git .agent-r
 python -m taskfoundry serve
 ```
 
-Open <http://127.0.0.1:8765>, keep seed **42**, choose **Local pytest + Harbor**, and click **Build and validate**. Without Docker, install `requirements.txt` instead and choose **Local pytest**.
+Open <http://127.0.0.1:8765>, choose **AI factory**, pick how many tasks you want, choose **Local pytest + Harbor**, and click **Start the factory**. With no `GEMINI_API_KEY`, the AI factory replays the recorded showcase run instead, and every gate still runs for real. Choose **Recipe library** for the model-free engine. Without Docker, install `requirements.txt` instead and choose **Local pytest**.
+
+**In Docker, with nothing else installed:**
+
+```bash
+docker build -t taskfoundry .
+docker run --rm taskfoundry          # replays the recorded AI run offline and checks every archive is byte-identical
+```
 
 <img src="docs/images/mobile.png" alt="TaskFoundry on a phone-sized screen" width="260" align="right">
 
@@ -137,13 +157,15 @@ Open <http://127.0.0.1:8765>, keep seed **42**, choose **Local pytest + Harbor**
 
 | Command | What it does |
 |---|---|
-| `python -m taskfoundry build --seed 42 --harbor --out runs/42` | Generate, validate locally and in Harbor, and export |
+| `python -m taskfoundry factory --seed 42 --target 15 --harbor --out runs/ai` | AI factory: propose and write tasks until 15 pass every gate, then Harbor. Needs `GEMINI_API_KEY` |
+| `python -m taskfoundry replay --out runs/replay` | Rebuild the recorded AI run offline from `submission/ai-run/` and check the archives are byte-identical |
+| `python -m taskfoundry build --seed 42 --harbor --out runs/42` | Recipe library: generate, validate locally and in Harbor, and export |
 | `python -m taskfoundry generate --seed 42 --out runs/gen` | Generate packages only |
 | `python -m taskfoundry variation --out runs/variation` | Validate all 17 variants and build the cross-policy matrix (about 10 minutes, no Docker) |
 | `python -m taskfoundry evaluate --tasks runs/42/tasks --model gemini/gemini-3.5-flash-lite --env-file .env.eval --out runs/eval` | Run real models on the tasks. Repeat `--model` for several |
 | `python -m taskfoundry merge-evaluations runs/eval-a runs/eval-b --out runs/eval` | Combine evaluation runs into one report |
 | `python3 scripts/audit_batch.py submission/taskfoundry-seed-42.zip` | Offline audit of a batch: hashes, manifests, rewards, mutations |
-| `python -m pytest -q` | Factory unit tests |
+| `python -m pytest tests -q` | Unit and end-to-end tests, including a scripted factory run with repair and replay |
 
 Run one exported task directly in Harbor:
 
@@ -160,6 +182,11 @@ Put model keys in `.env.eval` in the project root (git ignores it), for example 
 
 | The brief asked for | TaskFoundry adds |
 |---|---|
+| An automated factory | A model writes tasks, gates prove them, failures are repaired from real pytest output, and the run continues until N tasks pass |
+| Reads the repository | Work areas are discovered from the code with `ast`, not hand-listed |
+| Features must not exist upstream | Hidden tests are run against newer upstream Click; any pass drops the task |
+| Security scope | A scope charter enforced at run time: attack-surface diff, audit-hook capability fence, determinism runs |
+| Repeatability in Docker | A recorded provenance ledger: replay rebuilds the AI run byte for byte, in Docker, without a key |
 | Five distinct tasks | 17 validated variants and a measured 44/44 cross-policy matrix |
 | NOP and Oracle checks | Linked mutation gate: 34/34 plausible wrong implementations rejected |
 | A regression list | Upstream tests pinned to the Git commit, immune to test-file edits |
@@ -171,6 +198,10 @@ Put model keys in `.env.eval` in the project root (git ignores it), for example 
 
 | Path | Contents |
 |---|---|
+| `taskfoundry/ai_factory.py` | The AI factory: proposal, authoring, gates, repair, review, provenance and replay |
+| `taskfoundry/charter.py` | Scope charter: attack-surface diff, capability fence, determinism and upstream novelty |
+| `taskfoundry/discovery.py` | Finds work areas by reading the repository's code and tests |
+| `taskfoundry/llm.py` | Dependency-free model client with recording and replay |
 | `taskfoundry/recipes_cli.py`, `recipes_types.py` | The five source-anchored task recipes and their policies |
 | `taskfoundry/families.py` | Policy registry and seeded selection |
 | `taskfoundry/engine.py`, `package.py`, `verifier.py` | Batch pipeline, Harbor packaging and the in-container verifier |
@@ -182,7 +213,9 @@ Put model keys in `.env.eval` in the project root (git ignores it), for example 
 
 ## Limits, stated plainly
 
-- Recipes are written for Click. A new family is one recipe that the same gates validate automatically. Another starter repository needs its own source adapter.
+- Click is the one repository validated end to end. Discovery, proposal, authoring, gates and the charter work on any src-layout Python package with pytest. zod or jsoncpp would also need a runner adapter: the Dockerfile template and a vitest or ctest result parser.
+- About one in three model proposals passes every gate. That is the price of trusting nothing. Rejected candidates and their reasons are shown, not hidden.
+- Recipes are written for Click by design: they are the hand-verified control set.
 - Mutants are purpose-built negative controls, not a population-wide mutation score.
 - The verifier assumes ordinary feature work, not a candidate that actively attacks the verifier process.
 
@@ -190,4 +223,4 @@ Put model keys in `.env.eval` in the project root (git ignores it), for example 
 
 Click is © Pallets, BSD-3-Clause ([license](licenses/Click-BSD-3-Clause.txt)). Harbor, pytest and Docker are used as published; see [references](submission/references.md).
 
-OpenAI Codex with native specialist agents assisted with research, design, the first implementation, testing and packaging. Anthropic Claude Code (Claude Opus 5.5) assisted with the policy expansion, the cross-policy matrix, the agent evaluation harness, the walkthrough and the documentation. A separate Codex agent solved one task in an earlier blind pilot. Task generation, validation and scoring are deterministic Python and pytest with no model calls. Only `evaluate` calls models, to measure the generated tasks.
+OpenAI Codex with native specialist agents assisted with research, design, the first implementation, testing and packaging. Anthropic Claude Code (Claude Opus 5.5) assisted with the policy expansion, the cross-policy matrix, the agent evaluation harness, the walkthrough and the documentation. A separate Codex agent solved one task in an earlier blind pilot. Claude Code also built the AI factory, scope charter, discovery, replay and workbench redesign. The AI factory calls Gemini 3.5 Flash Lite to propose, write, repair and review tasks; the recipe library, validation and scoring make no model calls. `evaluate` calls models to measure the generated tasks.
