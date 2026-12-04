@@ -1,0 +1,11 @@
+.agent-run
+.env
+.env.*
+.venv
+.git
+**/__pycache__
+submission/TaskFoundry
+submission/*.zip
+submission/*.mp4
+submission/*.pptx
+docs/images
