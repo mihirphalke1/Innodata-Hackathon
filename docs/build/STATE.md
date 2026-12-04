@@ -10,15 +10,23 @@
 - Agent evaluation: `python -m taskfoundry evaluate` runs Harbor Terminus-2 with LiteLLM models while task containers stay offline. Needs `.env.eval` in the project root (gitignored). Result on seed 42: Gemini 3.5 Flash Lite 4/5 solved (mean 0.80), Gemini 3.1 Flash Lite 1/5 (mean 0.32).
 - Remaining external handoff: registered team and leader fields on the deck cover, portal upload and submission (requires user).
 
-## Resume point (2026-12-04 17:00 IST)
-- The seed 42 run (PID 53300) was stopped at 16:45. The Gemini free tier allows 500 requests per day for each model (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`), and today's runs used up the quota for gemini-3.5-flash-lite. The quota resets at about 13:30 IST on 5 Dec. Its partial output in `.agent-run/ai-42` is not usable: candidates were rejected because of HTTP 429.
-- Fixed: a daily-quota 429 now raises `QuotaExhausted`. The factory stops cleanly, keeps accepted tasks, marks unfinished candidates "interrupted" (not rejected) and proposes nothing new. Test: `test_a_spent_daily_quota_stops_the_run_without_rejecting_candidates`. `pytest tests`: 22 passed.
-- Docker image pinned to python:3.12.2-slim, with pytest 9.0.3 in `requirements.txt` to match the recording host.
-- Team: Sunshine (leader Mihir Phalke, with Aakanksha Singh), K. J. Somaiya College. The deck and docs are updated.
-- Do not use gemini-3.5-flash-lite before the run, so the quota stays free for it.
+## Resume point (2026-12-04 22:40 IST)
+- The Gemini free tier allows 500 requests per day per project, and failed or retried requests count too. Both keys are spent; they reset at about 13:30 IST on 5 Dec. Do not use gemini-3.5-flash-lite before the final run.
+- Runs:
+  - Run 1, `.agent-run/ai-42-run1`, code accd934: 15 of 42 accepted, all Harbor-validated. It has a duplicate (c05 and c33 both add `disallow_traversal`) and no performance task. This is the fallback.
+  - `.agent-run/ai-42-run2-false-stop` and `.agent-run/ai-42-run2b-quota`: stopped by the quota, not usable.
+- The Docker replay of run 1 (taskfoundry:run1 image) rebuilt 13 of 15 archives identical. The causes are fixed in 56e8120: pytest counts, cutting text before normalizing it, failed calls now recorded, and a slot fallback reported as `prompt_drift`.
+- Other commits tonight:
+  - 4816fa8: duplicate check by API name, user paths kept out of prompts, the performance counting pattern, and the Docker image now installs Click and less.
+  - 19877e1: a 429 counts as a spent daily quota only when the provider's retryDelay is at least an hour.
+  - 170b6c0: the category shown as the variation label, summaries trimmed at a word, repeated repair text shortened.
+  - `pytest tests`: 27 passed.
+- Rehearsed on run 1: `scripts/capture_factory.py` and the deck build (`node deck.mjs rehearsal …`, 20 slides) both work.
 - Next, after 13:30 IST on 5 Dec:
-  1. `rm -rf .agent-run/ai-42 && python3 -m taskfoundry factory --seed 42 --target 15 --max-candidates 70 --workers 4 --harbor --out .agent-run/ai-42`. Expect about 250–350 calls and 1–1.5 h.
-  2. `python3 scripts/publish_ai_run.py .agent-run/ai-42`
-  3. `docker build -t taskfoundry . && docker run --rm taskfoundry`, and `python -m taskfoundry replay --out .agent-run/replay-42`, saving the result to `submission/evidence/ai-replay.json`
-  4. `python3 scripts/fill_numbers.py`, then the screenshots, the silent walkthrough and the deck (`cd .agent-run/slides && node deck.mjs final ../ai-42/report.json`)
-  5. pytest, ruff, a secrets scan, a local commit, then the bundle
+  1. Run `python3 -m taskfoundry factory --seed 42 --target 15 --max-candidates 70 --workers 4 --harbor --out .agent-run/ai-42`.
+  2. Run `python3 scripts/publish_ai_run.py .agent-run/ai-42`.
+  3. Run `docker build -t taskfoundry .`, then `docker run --rm -v "$PWD/.agent-run/docker-out:/app/out" taskfoundry replay --workers 4 --out out/replay-42`. Copy the JSON to `submission/evidence/ai-replay.json`.
+  4. Run `python3 scripts/fill_numbers.py 2,434`.
+  5. Run `python3 scripts/capture_factory.py`, then `python3 scripts/record_walkthrough.py`, and check the video has no audio track.
+  6. Build the deck: `cd .agent-run/slides && node deck.mjs final ../ai-42/report.json`. Review it, then copy it to `submission/TaskFoundry.pptx`.
+  7. Run pytest, ruff and a secrets scan; commit (no co-author trailer); then run `python3 .agent-run/build-submission-bundle.py`.
