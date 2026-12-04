@@ -165,21 +165,42 @@ class Client:
 
 
 class ReplayClient:
-    """Serve recorded responses by prompt hash, so a run rebuilds without model access."""
+    """Serve recorded responses by prompt hash, so a run rebuilds without model access.
+
+    If a prompt's hash is not recorded (some machine-specific text reached it), the response recorded
+    for the same candidate and step is served instead and counted as drift. The replay command then
+    still compares every task archive byte for byte, so drift can never pass silently.
+    """
 
     def __init__(self, records):
         self.model = "replay"
         self.responses = {}
+        self.slots = {}
         for record in records:
             self.responses.setdefault(record["prompt_sha256"], []).append(record)
-        self.usage = {"calls": 0, "input_tokens": 0, "output_tokens": 0}
+            if record.get("candidate") and record.get("step"):
+                self.slots.setdefault((record["candidate"], record["step"]), []).append(record)
+        self.usage = {"calls": 0, "input_tokens": 0, "output_tokens": 0, "drift": 0}
         self.lock = threading.Lock()
 
-    def complete(self, system, prompt, temperature=0.2, max_tokens=24000):
-        key = prompt_hash(system, prompt)
+    @staticmethod
+    def _next(queue):
+        for record in queue or []:
+            if not record.get("_served"):
+                record["_served"] = True
+                return record
+        return None
+
+    def complete(self, system, prompt, temperature=0.2, max_tokens=24000, slot=None):
         with self.lock:
-            queue = self.responses.get(key)
-            if not queue:
+            record = self._next(self.responses.get(prompt_hash(system, prompt)))
+            if record is None and slot:
+                record = self._next(self.slots.get(tuple(slot)))
+                if record is not None:
+                    self.usage["drift"] += 1
+            if record is None:
                 raise ModelError("Replay has no recorded response for this prompt.")
+            if "error" in record:
+                raise ModelError(record["error"])  # The recorded run's call failed here; fail the same way.
             self.usage["calls"] += 1
-            return queue.pop(0)
+            return record

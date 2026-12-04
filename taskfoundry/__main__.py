@@ -107,6 +107,8 @@ def main():
             "seed": manifest["seed"], "target": manifest["target"], "model": manifest["model"],
             "model_calls": report["stats"]["model_calls"], "tasks": len(rebuilt), "expected": len(expected),
             "identical": identical, "gates": report["status"],
+            # Calls served by candidate and step because the prompt text differed on this machine.
+            "prompt_drift": report["stats"].get("replay_drift", 0),
         }
         print(json.dumps(result, indent=2))
         return int(result["status"] != "identical")

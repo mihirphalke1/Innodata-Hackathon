@@ -214,3 +214,37 @@ def test_retry_delay_is_read_from_the_provider_answer():
     assert retry_after('{"retryDelay": "74797s"}') == 74797.0  # a spent daily quota: hours away
     assert retry_after('{"retryDelay": "12.5s"}') == 12.5  # an ordinary rate limit: wait and retry
     assert retry_after("") == 0.0
+
+
+def test_platform_counts_and_cut_points_do_not_change_prompts():
+    mac = "1 failed, 2436 passed, 25 skipped, 31000 deselected in 2.69s"
+    linux = "1 failed, 2437 passed, 24 skipped, 31000 deselected in 3.10s"
+    assert ai_factory.stable(mac) == ai_factory.stable(linux)
+    assert "1 failed" in ai_factory.stable(mac)
+
+
+def test_a_failed_model_call_replays_as_the_same_failure(tmp_path, monkeypatch):
+    class FlakyModel(ScriptedModel):
+        """The first authoring call fails like a busy provider; the repair then succeeds."""
+
+        def complete(self, system, prompt, temperature=0.2, max_tokens=0):
+            if prompt.startswith("Write a complete") and not getattr(self, "failed", False):
+                self.failed = True
+                raise ai_factory.ModelError("gemini/test returned HTTP 503.")
+            return super().complete(system, prompt, temperature, max_tokens)
+
+    area = next(a for a in ai_factory.AREAS if a["id"] == "testing-runner")
+    monkeypatch.setattr(ai_factory, "AREAS", (area,))
+    monkeypatch.setattr(ai_factory, "CATEGORY_ORDER", ("developer-experience",))
+    monkeypatch.setattr(ai_factory, "Client", lambda *args, **kwargs: FlakyModel())
+    state = run_factory(DEFAULT_BASELINE, tmp_path / "run", seed=3, target=1, workers=1, areas="curated")
+    assert state["stats"]["accepted"] == 1
+    records = json.loads((tmp_path / "run" / "provenance" / "c01.json").read_text())
+    assert any(r.get("error") == "gemini/test returned HTTP 503." for r in records)
+
+    replay = run_factory(DEFAULT_BASELINE, tmp_path / "replay", seed=3, target=1, workers=1,
+                         replay=tmp_path / "run" / "provenance", areas="curated")
+    task = state["tasks"][0]["id"]
+    assert (tmp_path / "replay" / "exports" / f"{task}.zip").read_bytes() == \
+        (tmp_path / "run" / "exports" / f"{task}.zip").read_bytes()
+    assert replay["stats"]["model_calls"] == state["stats"]["model_calls"]

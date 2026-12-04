@@ -32,7 +32,7 @@ from .engine import (
     apply_report, check_seed, derive_status, fresh_task, make_checkout, patch_for,
     validate_task_local,
 )
-from .llm import Client, ModelError, QuotaExhausted, ReplayClient, parse_json
+from .llm import Client, ModelError, QuotaExhausted, ReplayClient, parse_json, prompt_hash
 from .models import CLICK_COMMIT, CLICK_REPO, CLICK_TAG, HARBOR_VERSION, Mutant, Recipe
 from .package import apply_changes, archive, check_baseline, files_at, inventory, package_task, write_json
 
@@ -565,11 +565,14 @@ def stable(text):
     text = re.sub(r"\btmp[a-z0-9_]{6,}\b", "tmpXXXX", text)
     text = re.sub(r"pytest-of-[^/\s'\"]+", "pytest-of-user", text)  # pytest names its temp folder after the user
     text = re.sub(r"/(?:Users|home)/[^/\s'\"]+", "/home/user", text)
+    # Pass and skip totals differ by platform (Click skips some tests on macOS); failures do not.
+    text = re.sub(r"\b\d+ (passed|skipped|deselected|xfailed|xpassed|warnings?)\b", r"N \1", text)
     return re.sub(r"\b\d+\.\d+s\b", "Xs", text)
 
 
 def failure_excerpt(log, names, limit=4000):
-    text = log.read_text(errors="replace") if log.is_file() else ""
+    # Normalize before cutting anything, so the cut falls in the same place on every machine.
+    text = stable(log.read_text(errors="replace")) if log.is_file() else ""
     parts = []
     for name in names:
         match = re.search(rf"_{{3,}} {re.escape(name)} _{{3,}}\n(.*?)(?=\n_{{3,}} |\n={{3,}} )", text, re.S)
@@ -606,7 +609,7 @@ def verbose_failures(baseline, recipe, names, scratch, limit=6000):
                 cwd=work, env=env, capture_output=True, text=True, timeout=120, check=False)
         except subprocess.TimeoutExpired:
             return ""
-        text = result.stdout.replace(str(checkout) + "/", "").replace(str(work) + "/", "")
+        text = stable(result.stdout.replace(str(checkout) + "/", "").replace(str(work) + "/", ""))
     parts = []
     for name in names:
         match = re.search(rf"_{{3,}} {re.escape(name)} _{{3,}}\n(.*?)(?=\n_{{3,}} |\n={{3,}} )", text, re.S)
@@ -737,9 +740,21 @@ class Factory:
 
     def ask(self, candidate_id, step, prompt, temperature):
         try:
-            record = self.client.complete(SYSTEM, prompt, temperature=temperature)
+            if isinstance(self.client, ReplayClient):
+                record = self.client.complete(SYSTEM, prompt, temperature=temperature, slot=(candidate_id, step))
+            else:
+                record = self.client.complete(SYSTEM, prompt, temperature=temperature)
         except QuotaExhausted:
             self.quota_out = True  # Set before any lock is released, so no new proposal starts.
+            raise
+        except ModelError as error:
+            # Failed calls are part of the run's path (the next prompt quotes the error), so they are
+            # recorded too, and a replay plays the same failure back.
+            if not isinstance(self.client, ReplayClient):
+                with self.lock:
+                    self.records.setdefault(candidate_id, []).append(
+                        {"step": step, "model": self.client.model, "prompt_sha256": prompt_hash(SYSTEM, prompt),
+                         "error": str(error)})
             raise
         with self.lock:
             self.records.setdefault(candidate_id, []).append({"step": step, **record})
@@ -985,7 +1000,7 @@ def write_provenance(factory):
 def load_provenance(folder):
     records = []
     for path in sorted(Path(folder).glob("*.json")):
-        records.extend(json.loads(path.read_text()))
+        records.extend({**record, "candidate": path.stem} for record in json.loads(path.read_text()))
     return records
 
 
@@ -1045,6 +1060,8 @@ def run_factory(baseline, out, seed, target=5, max_candidates=None, model="gemin
             task["download_url"] = f"/api/runs/{run_id}/tasks/{task['id']}/download"
     stats = state["stats"]
     stats["model_calls"] = client.usage["calls"]
+    if replay:
+        stats["replay_drift"] = client.usage["drift"]
     stats["input_tokens"] = client.usage["input_tokens"]
     stats["output_tokens"] = client.usage["output_tokens"]
     stats["elapsed_seconds"] = round(time.monotonic() - started, 1)
