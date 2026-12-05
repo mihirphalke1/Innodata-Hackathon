@@ -1,6 +1,6 @@
 # Build state
 
-- Status (Dec 5, 00:05 IST): The final AI run is published and its Docker replay is byte-identical. Docs, screenshots, walkthrough and the 9-slide redesigned deck are final; bundle rebuilt. Not pushed.
+- Status (Dec 5, 00:05 IST): The final AI run is published and its Docker replay is byte-identical. Docs, screenshots, walkthrough and the 14-slide redesigned deck are final; bundle rebuilt. Not pushed.
 - Mode: Full lifecycle, second hardening pass for judging impact
 - Selected idea: TaskFoundry, Innodata Coding Task Factory for Click
 - Baseline: Click 8.5.1 at cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
