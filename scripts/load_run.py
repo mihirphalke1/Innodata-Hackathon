@@ -2,8 +2,7 @@
 """Open a finished factory output folder in the workbench.
 
 Copies the folder into .agent-run/runs/<id> and adds the download links the
-workbench uses, then prints the id. Open the workbench and run
-sessionStorage.setItem('taskfoundry.run', '<id>') to view it.
+workbench uses, then prints the id. Open http://127.0.0.1:8765/?run=<id> to view it.
 """
 
 import argparse

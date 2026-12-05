@@ -813,9 +813,11 @@ ui.seed.max = "2147483647";
 
 async function start() {
   await refreshSetup();
-  const active = state.config?.active_run;
-  // A batch running on the server wins over whatever this tab remembers from an earlier run.
-  state.runId = (/^[0-9a-f]{12}$/.test(active || "") ? active : null) || readRunId();
+  const hex = value => (/^[0-9a-f]{12}$/.test(value || "") ? value : null);
+  // ?run=<id> opens a saved run (for demos); otherwise a batch running on the server wins
+  // over whatever this tab remembers from an earlier run.
+  const linked = hex(new URLSearchParams(location.search).get("run"));
+  state.runId = linked || hex(state.config?.active_run) || readRunId();
   if (state.runId) {
     writeRunId(state.runId);
     void poll();

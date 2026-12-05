@@ -192,8 +192,9 @@ def serve_browser(baseline, port):
         def do_GET(self):
             if not self.accepted_host():
                 return
-            if self.path in STATIC_ROUTES:
-                path = STATIC / STATIC_ROUTES[self.path]
+            page = self.path.split("?", 1)[0]  # "/?run=<id>" still serves the workbench page
+            if page in STATIC_ROUTES:
+                path = STATIC / STATIC_ROUTES[page]
                 media = mimetypes.guess_type(path)[0] or "text/plain"
                 self.send_bytes(path.read_bytes(), media)
                 return
