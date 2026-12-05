@@ -65,6 +65,7 @@ class Workbench:
             "baseline_available": baseline_error is None, "baseline_error": baseline_error,
             "harbor_available": harbor is not None, "harbor_error": None if harbor else detail,
             "families": families,
+            "active_run": self.active,
         }
 
     def start(self, seed, use_harbor, engine="recipes", target=5):
@@ -78,7 +79,7 @@ class Workbench:
         check_baseline(self.baseline)
         with self.lock:
             if self.active:
-                raise Busy("A batch is already running.")
+                raise Busy(self.active)
             run_id = uuid.uuid4().hex[:12]
             self.active = run_id
             self.runs[run_id] = {
@@ -148,7 +149,11 @@ def recorded_run():
 
 
 class Busy(Exception):
-    pass
+    """Another batch is running; carries its id so the browser can follow it."""
+
+    def __init__(self, run_id):
+        super().__init__("A batch is already running.")
+        self.run_id = run_id
 
 
 def serve_browser(baseline, port):
@@ -251,7 +256,7 @@ def serve_browser(baseline, port):
                     data.get("seed"), data.get("harbor"), data.get("engine", "recipes"), data.get("target", 5),
                 )
             except Busy as error:
-                self.send_json({"error": str(error)}, HTTPStatus.CONFLICT)
+                self.send_json({"error": str(error), "id": error.run_id}, HTTPStatus.CONFLICT)
             except (ValueError, UnicodeError) as error:
                 self.send_json({"error": str(error)}, HTTPStatus.BAD_REQUEST)
             else:

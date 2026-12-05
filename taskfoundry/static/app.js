@@ -84,14 +84,16 @@ function statusLabel(status, specialLabel) {
 async function request(url, options, isText = false) {
   const response = await fetch(url, {cache: "no-store", ...options});
   if (!response.ok) {
-    let message;
+    let body;
     try {
-      message = (await response.json()).error;
+      body = await response.json();
     } catch {
-      message = undefined;
+      body = undefined;
     }
+    const message = body?.error;
     const error = new Error(typeof message === "string" ? message : `Request failed (${response.status}).`);
     error.status = response.status;
+    error.body = body;
     throw error;
   }
   return isText ? response.text() : response.json();
@@ -723,6 +725,19 @@ async function poll() {
   }
 }
 
+function follow(id) {
+  state.run = null;
+  state.runId = id;
+  state.selected = null;
+  state.pollFailures = 0;
+  state.signatures = {};
+  ui.logDetails.open = false;
+  resetLog();
+  setTab("requirements");
+  writeRunId(id);
+  void poll();
+}
+
 byId("run-form").addEventListener("submit", async event => {
   event.preventDefault();
   const seed = ui.seed.valueAsNumber;
@@ -739,18 +754,12 @@ byId("run-form").addEventListener("submit", async event => {
       body: JSON.stringify({seed, harbor: ui.mode.value === "harbor", engine: engine(), target}),
     });
     if (!result?.id) throw new Error("The server did not return a run identifier.");
-    state.run = null;
-    state.runId = result.id;
-    state.selected = null;
-    state.pollFailures = 0;
-    state.signatures = {};
-    ui.logDetails.open = false;
-    resetLog();
-    setTab("requirements");
-    writeRunId(result.id);
-    void poll();
+    follow(result.id);
   } catch (error) {
-    state.networkIssue = error.message || "Couldn’t start the batch.";
+    // One batch runs at a time. If another tab or window started it, show that run here instead of an error.
+    const running = error.status === 409 && error.body?.id;
+    if (running && /^[0-9a-f]{12}$/.test(running)) follow(running);
+    else state.networkIssue = error.message || "Couldn’t start the batch.";
   } finally {
     state.submitting = false;
     render();
@@ -804,8 +813,13 @@ ui.seed.max = "2147483647";
 
 async function start() {
   await refreshSetup();
-  state.runId = readRunId();
-  if (state.runId) void poll();
+  const active = state.config?.active_run;
+  // A batch running on the server wins over whatever this tab remembers from an earlier run.
+  state.runId = (/^[0-9a-f]{12}$/.test(active || "") ? active : null) || readRunId();
+  if (state.runId) {
+    writeRunId(state.runId);
+    void poll();
+  }
 }
 
 void start();
