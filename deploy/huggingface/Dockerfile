@@ -3,7 +3,7 @@
 # runs every gate (NOP, Oracle, Click's suite, mutants, scope charter) for real in this container.
 # Harbor needs Docker, which a Space cannot run, so the page offers local pytest validation.
 FROM python:3.12.2-slim
-RUN apt-get update && apt-get install -y --no-install-recommends git \
+RUN apt-get update && apt-get install -y --no-install-recommends git less \
     && rm -rf /var/lib/apt/lists/* \
     && useradd -m -u 1000 user
 WORKDIR /app
