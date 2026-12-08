@@ -817,7 +817,7 @@ async function start() {
   // ?run=<id> opens a saved run (for demos); otherwise a batch running on the server wins
   // over whatever this tab remembers from an earlier run.
   const linked = hex(new URLSearchParams(location.search).get("run"));
-  state.runId = linked || hex(state.config?.active_run) || readRunId();
+  state.runId = linked || hex(state.config?.active_run) || readRunId() || hex(state.config?.featured_run);
   if (state.runId) {
     writeRunId(state.runId);
     void poll();

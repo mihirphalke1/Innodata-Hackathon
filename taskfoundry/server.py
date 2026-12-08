@@ -1,4 +1,9 @@
-"""Loopback-only HTTP API for the TaskFoundry workbench."""
+"""HTTP API for the TaskFoundry workbench.
+
+Loopback-only by default. TASKFOUNDRY_PUBLIC=1 (used by the hosted demo) listens on all
+interfaces and accepts any Host, but still only takes POSTs from the page's own origin.
+TASKFOUNDRY_FEATURED_RUN names a finished run the page opens when nothing else is selected.
+"""
 
 import copy
 import json
@@ -27,6 +32,8 @@ def model_keys():
 
 STATIC = Path(__file__).with_name("static")
 RUNS = ROOT / ".agent-run" / "runs"
+PUBLIC = os.environ.get("TASKFOUNDRY_PUBLIC") == "1"
+FEATURED_RUN = os.environ.get("TASKFOUNDRY_FEATURED_RUN")
 STATIC_ROUTES = {"/": "index.html", "/styles.css": "styles.css", "/app.js": "app.js"}
 RUN_ROUTE = re.compile(
     r"/api/runs/([0-9a-f]{12})(?:(/download)|/tasks/([a-z0-9-]+)/(log|download))?$"
@@ -66,6 +73,7 @@ class Workbench:
             "harbor_available": harbor is not None, "harbor_error": None if harbor else detail,
             "families": families,
             "active_run": self.active,
+            "featured_run": FEATURED_RUN if FEATURED_RUN and (RUNS / FEATURED_RUN / "report.json").is_file() else None,
         }
 
     def start(self, seed, use_harbor, engine="recipes", target=5):
@@ -171,7 +179,8 @@ def serve_browser(baseline, port):
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Content-Security-Policy",
                              "default-src 'self'; script-src 'self'; style-src 'self'; "
-                             "img-src 'self' data:; object-src 'none'; frame-ancestors 'none'")
+                             "img-src 'self' data:; object-src 'none'; "
+                             + ("frame-ancestors https://huggingface.co" if PUBLIC else "frame-ancestors 'none'"))
             if filename:
                 self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
             self.end_headers()
@@ -184,6 +193,8 @@ def serve_browser(baseline, port):
             self.send_bytes(json.dumps(content).encode(), "application/json", status)
 
         def accepted_host(self):
+            if PUBLIC:
+                return True
             if self.headers.get("Host") not in hosts:
                 self.send_json({"error": "Use the local TaskFoundry address."}, HTTPStatus.FORBIDDEN)
                 return False
@@ -240,7 +251,9 @@ def serve_browser(baseline, port):
             if self.path != "/api/runs":
                 self.send_json({"error": "Unknown route."}, HTTPStatus.NOT_FOUND)
                 return
-            if self.headers.get("Origin") not in origins | {None}:
+            host = self.headers.get("Host", "")
+            allowed = {f"https://{host}", f"http://{host}"} if PUBLIC else origins
+            if self.headers.get("Origin") not in allowed | {None}:
                 self.send_json({"error": "This origin cannot start a local run."}, HTTPStatus.FORBIDDEN)
                 return
             if self.headers.get_content_type() != "application/json":
@@ -263,8 +276,9 @@ def serve_browser(baseline, port):
             else:
                 self.send_json({"id": run_id}, HTTPStatus.ACCEPTED)
 
-    with ThreadingHTTPServer(("127.0.0.1", port), Handler) as server:
-        print(f"TaskFoundry is listening on http://127.0.0.1:{port}", flush=True)
+    address = "0.0.0.0" if PUBLIC else "127.0.0.1"
+    with ThreadingHTTPServer((address, port), Handler) as server:
+        print(f"TaskFoundry is listening on http://{address}:{port}", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
