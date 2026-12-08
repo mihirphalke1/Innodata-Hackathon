@@ -705,7 +705,7 @@ async function poll() {
     state.pollFailures = 0;
     state.networkIssue = "";
     if (Number.isInteger(run.seed)) ui.seed.value = run.seed;
-    if (typeof run.harbor === "boolean") ui.mode.value = run.harbor ? "harbor" : "local";
+    if (typeof run.harbor === "boolean") ui.mode.value = run.harbor && state.config?.harbor_available !== false ? "harbor" : "local";
     if (run.mode) (run.mode === "ai" ? ui.engineAi : ui.engineRecipes).checked = true;
     if (run.mode === "ai" && Number.isInteger(run.target)) ui.target.value = run.target;
   } catch (error) {

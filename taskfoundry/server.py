@@ -85,6 +85,8 @@ class Workbench:
         if engine == "ai" and (type(target) is not int or not 1 <= target <= 30):
             raise ValueError("Choose between 1 and 30 tasks.")
         check_baseline(self.baseline)
+        if use_harbor and preflight()[0] is None:
+            raise ValueError("Harbor or Docker is unavailable here, so choose local pytest validation.")
         with self.lock:
             if self.active:
                 raise Busy(self.active)
