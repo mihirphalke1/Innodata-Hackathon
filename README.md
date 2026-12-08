@@ -4,6 +4,8 @@ Team Sunshine's entry for Track 1 (Coding Task Factory) of the Innodata AI Hacka
 
 TaskFoundry has Gemini write coding tasks for the [Click](https://github.com/pallets/click) library, then runs every task through ten checks before it is allowed out. Gemini proposed 38 tasks in our run. 15 passed and were exported as [Harbor](https://github.com/harbor-framework/harbor) packages. The other 23 were thrown out, and each one has its reason recorded.
 
+**Try it live: https://taskfoundry-56650958668.asia-south1.run.app**. It opens on our recorded run. Press Start the factory to replay it with every check running for real on the server. Harbor is off in the hosted version because it needs its own Docker; [run it locally](#run-it) to include it.
+
 ![The TaskFoundry workbench](docs/images/workbench.png)
 
 A coding task is only as good as its hidden tests. If they are weak, an agent can hand in code that looks right and still get full marks. We saw this happen: an agent passed every new test on one of our tasks and still scored 0, because its change broke one of Click's own tests. So we don't trust what the model writes. Each task has to prove itself by running.
