@@ -6,19 +6,25 @@
 
 Coding Task Factory
 
-### Prototype Brief (1,017 of 1,024 characters)
+### Prototype Brief (1,002 of 1,024 characters)
 
-TaskFoundry is an automated Coding Task Factory for the Click library. It reads Click's code to find areas to extend, then has Gemini 3.5 Flash Lite propose and write new feature tasks: an instruction, a reference solution, hidden tests and two almost-right wrong solutions. Nothing the model writes is trusted. A task ships only if unchanged Click scores 0.0, the reference solution scores 1.0 with all 2,434 of Click's tests still passing, both wrong solutions are caught, a scope charter passes (no risky calls, no network, stable results, not already in newer Click), and Harbor confirms NOP 0.0 and Oracle 1.0 in Docker. Failures go back to the model as real pytest output for automatic repair. In the recorded run, 38 proposals produced 15 Harbor-ready tasks in six categories, and every rejection kept its reason. All model answers are recorded, so one docker run replays the run offline, with no API key, and rebuilds all 15 tasks byte-identical. A web workbench shows each proposal, its history and evidence.
+TaskFoundry is a Coding Task Factory that lets AI write coding tasks but trusts none of them until they prove themselves. It reads the Click library, then Gemini 3.5 Flash Lite proposes a new feature and writes the task: instruction, reference solution, hidden tests and two almost-right wrong solutions. Every task must pass ten checks: the tests fail on unchanged Click, the reference passes them with all 2,434 Click tests still green, both wrong solutions are caught, the feature is not in newer Click, no risky code, no network or file access outside temp, the same result in three test orders, a clear feature scope, and Harbor scores 0.0 and 1.0 in Docker with the network off. Failures go back to the model as real pytest output for up to three repairs. In our run, 38 proposals produced 15 Harbor-ready tasks across six categories, 30/30 wrong solutions were caught, and every rejection kept its reason. One docker run replays it all offline, no API key, rebuilding all 15 tasks byte for byte.
 
-### Technology Stack being used (519 of 1,024 characters)
+### Technology Stack being used (604 of 1,024 characters)
 
-Python 3.12 (standard library: ast, sys.addaudithook, urllib, threading), pytest 9, Git, Docker, Harbor 0.25 (NOP and Oracle validation; Terminus-2 for agent evaluation), Gemini 3.5 Flash Lite via the Gemini REST API (free tier), Click 8.5.1 as the target repository, and HTML, CSS and vanilla JavaScript for the workbench. Playwright and Chromium for screenshots and the demo recording, and ffmpeg for video. Development was assisted by OpenAI Codex and Anthropic Claude Code, as declared in the technical explanation.
+Python 3.12 (standard library: ast for code analysis, sys.addaudithook for the test sandbox, urllib, threading), pytest, Git, Docker, Harbor 0.25 (NOP and Oracle validation, Terminus-2 for agent evaluation), Gemini 3.5 Flash Lite via the Gemini REST API (free tier) with recorded responses for offline replay, Click 8.5.1 at a pinned commit as the target repository, and HTML, CSS and vanilla JavaScript for the web workbench. Playwright and Chromium for screenshots, ffmpeg for the demo video. Development was assisted by OpenAI Codex and Anthropic Claude Code, as declared in the technical explanation.
 
 ### GitHub Public Repository Link
 
 https://github.com/mihirphalke1/Innodata-Hackathon
 
 (The repository must be made public and the latest local commits pushed before submitting.)
+
+### Deployed Prototype Link
+
+https://taskfoundry-56650958668.asia-south1.run.app
+
+Opens on the recorded run; Start the factory replays it with every check running on the server (Harbor is off there because it needs its own Docker).
 
 ### Demo Video Link
 
